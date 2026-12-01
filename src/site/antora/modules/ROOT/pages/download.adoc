@@ -1,0 +1,60 @@
+////
+    Licensed to the Apache Software Foundation (ASF) under one or more
+    contributor license agreements.  See the NOTICE file distributed with
+    this work for additional information regarding copyright ownership.
+    The ASF licenses this file to You under the Apache License, Version 2.0
+    (the "License"); you may not use this file except in compliance with
+    the License.  You may obtain a copy of the License at
+
+         http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+////
+
+= Downloading Apache Flume Kafka
+:dist-url: https://downloads.apache.org/logging/flume-kafka/{flume-kafka-version}
+:mirror-url: https://www.apache.org/dyn/closer.lua/logging/flume-kafka/{flume-kafka-version}
+
+Apache Flume Kafka is distributed under the https://www.apache.org/licenses/LICENSE-2.0.html[Apache License&#44; version 2.0].
+
+You can manually download all published Apache Logging Services distributions, verify them, and see their licensing information by following the instructions in https://logging.apache.org/download.html[the Download page] of https://logging.apache.org[Logging Services].
+
+[#source-distribution]
+== Source distribution
+
+You can download the source code of the latest Apache Flume Kafka release using the links below:
+
+.Source distribution files
+[cols="2h,5"]
+|===
+
+| Sources
+| {mirror-url}/apache-flume-kafka-{flume-kafka-version}-src.zip[apache-flume-kafka-{flume-kafka-version}-src.zip]
+
+| Checksum
+| {dist-url}/apache-flume-kafka-{flume-kafka-version}-src.zip.sha512[apache-flume-kafka-{flume-kafka-version}-src.zip.sha512]
+
+| Signature
+| {dist-url}/apache-flume-kafka-{flume-kafka-version}-src.zip.asc[apache-flume-kafka-{flume-kafka-version}-src.zip.asc]
+
+| Signing keys
+| https://downloads.apache.org/logging/KEYS[KEYS]
+|===
+
+[NOTE]
+====
+The authenticity of the Apache Flume Kafka binary release is independently verified by the
+https://github.com/jvm-repo-rebuild/reproducible-central[Reproducible Builds for Maven Central Repository]
+project.
+You can check the reproducibility status of the artifacts on their
+https://github.com/jvm-repo-rebuild/reproducible-central/blob/master/content/org/apache/flume/flume-kafka/README.md[`org.apache.flume:flume-kafka` RB check] page.
+====
+
+[#previous-releases]
+== Previous releases
+
+All previous releases of Apache Flume Kafka can be found in the https://archive.apache.org/dist/logging/flume-kafka[archive repository].
