@@ -51,3 +51,7 @@ nb-configuration.xml
 
 # macOS
 .DS_Store
+
+# Node.js (used by Antora)
+/node/
+node_modules/

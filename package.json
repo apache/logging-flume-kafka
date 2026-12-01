@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@org.apache.logging/logging-parent": "github:apache/logging-parent#gha/v0"
+  }
+}

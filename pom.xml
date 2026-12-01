@@ -66,6 +66,9 @@
     <kafka.version>4.3.1</kafka.version>
     <scala.version>2.13</scala.version>
     <scala-library.version>2.13.9</scala-library.version>
+
+    <!-- The version shown on the download page of the website -->
+    <site-flume-kafka.version>2.0.0</site-flume-kafka.version>
   </properties>
 
   <dependencyManagement>
