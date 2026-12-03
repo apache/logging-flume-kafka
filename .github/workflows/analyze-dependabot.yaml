@@ -30,7 +30,7 @@ jobs:
     # `github.actor` prevents recursive calls when `github-actions[bot]` pushes to the PR;
     # `github.event.pull_request.user.login` skips PRs not opened by Dependabot.
     if: ${{
-      github.repository == 'apache/logging-flume-rpc'
+      github.repository == 'apache/logging-flume-kafka'
       && github.actor == 'dependabot[bot]'
       && github.event.pull_request.user.login == 'dependabot[bot]'
       }}
