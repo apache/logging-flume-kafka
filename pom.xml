@@ -40,10 +40,10 @@
   </modules>
 
   <scm child.scm.connection.inherit.append.path="false" child.scm.developerConnection.inherit.append.path="false" child.scm.url.inherit.append.path="false">
-    <connection>scm:git:https://gitbox.apache.org/repos/asf/flume-kafka.git</connection>
-    <developerConnection>scm:git:https://gitbox.apache.org/repos/asf/flume-kafka.git</developerConnection>
+    <connection>scm:git:https://gitbox.apache.org/repos/asf/logging-flume-kafka.git</connection>
+    <developerConnection>scm:git:https://gitbox.apache.org/repos/asf/logging-flume-kafka.git</developerConnection>
     <tag>rel/${revision}</tag>
-    <url>https://gitbox.apache.org/repos/asf/flume-kafka.git</url>
+    <url>https://gitbox.apache.org/repos/asf/logging-flume-kafka.git</url>
   </scm>
 
   <properties>

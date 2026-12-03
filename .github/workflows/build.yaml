@@ -60,7 +60,7 @@ jobs:
 
   deploy-snapshot:
     needs: build
-    if: github.repository == 'apache/logging-flume-rpc' && github.ref_name == 'main'
+    if: github.repository == 'apache/logging-flume-kafka' && github.ref_name == 'main'
     uses: apache/logging-parent/.github/workflows/deploy-snapshot-reusable.yaml@gha/v0
     # Secrets for deployments
     secrets:
@@ -71,7 +71,7 @@ jobs:
 
   deploy-release:
     needs: build
-    if: github.repository == 'apache/logging-flume-rpc' && startsWith(github.ref_name, 'release/')
+    if: github.repository == 'apache/logging-flume-kafka' && startsWith(github.ref_name, 'release/')
     uses: apache/logging-parent/.github/workflows/deploy-release-reusable.yaml@gha/v0
     # Secrets for deployments
     secrets:
@@ -85,7 +85,7 @@ jobs:
       contents: write
     with:
       java-version: 17
-      project-id: flume-rpc
+      project-id: flume-kafka
 
   verify-reproducibility-snapshot:
     needs: deploy-snapshot
