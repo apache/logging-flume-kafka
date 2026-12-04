@@ -698,7 +698,7 @@ public class KafkaChannel extends BasicChannelSemantics {
     public static final class Provider extends AbstractComponentProvider<Channel> implements ChannelProvider {
 
         public Provider() {
-            super("kafka", KafkaChannel.class);
+            super("kafka", KafkaChannel::new);
         }
     }
 }

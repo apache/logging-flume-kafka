@@ -480,7 +480,7 @@ public class KafkaSink extends AbstractSink implements Configurable, BatchSizeSu
     public static final class Provider extends AbstractComponentProvider<Sink> implements SinkProvider {
 
         public Provider() {
-            super("kafka", KafkaSink.class);
+            super("kafka", KafkaSink::new);
         }
     }
 }
