@@ -494,7 +494,7 @@ public class KafkaSource extends AbstractPollableSource implements Configurable,
     public static final class Provider extends AbstractComponentProvider<Source> implements SourceProvider {
 
         public Provider() {
-            super("kafka", KafkaSource.class);
+            super("kafka", KafkaSource::new);
         }
     }
 }
