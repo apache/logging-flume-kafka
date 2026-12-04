@@ -41,6 +41,8 @@ jobs:
     with:
       java-version: 17
       site-enabled: true
+      # Reproducibility is checked by the `verify-reproducibility-*` jobs
+      reproducibility-check-enabled: false
 
   # Collects the results of the `build` matrix into a single check.
   # This is the only check that needs to be listed as required in `.asf.yaml`.

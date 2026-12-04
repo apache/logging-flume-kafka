@@ -27,7 +27,7 @@ notifications:
   pullrequests_bot_dependabot: robots@logging.apache.org
   discussions: dev@logging.apache.org
 github:
-  description: "Apache Flume Kafka contains the Flume components that interact with Kafka."
+  description: "Apache Flume Kafka provides the Kafka source, sink and channel for Apache Flume."
   homepage: https://flume.apache.org/
   labels:
     - apache
@@ -87,12 +87,12 @@ github:
     - name: "Tag protection"
       target: tag
       enforcement: active
-      bypass_actors: [ ]
+      bypass_actors: []
       conditions:
         ref_name:
           include:
             - "refs/tags/rel/*"
-          exclude: [ ]
+          exclude: []
       rules:
         - type: deletion
         - type: non_fast_forward
