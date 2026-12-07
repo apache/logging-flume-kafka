@@ -30,7 +30,7 @@ public class TestKafkaSinkProvider {
     public void registersProviders() {
         Map<String, Class<?>> providers = new HashMap<>();
         for (SinkProvider provider : ServiceLoader.load(SinkProvider.class)) {
-            providers.put(provider.getName(), provider.getComponentClass());
+            providers.put(provider.getName(), provider.create().getClass());
         }
         assertEquals(KafkaSink.class, providers.get("kafka"));
     }
