@@ -61,7 +61,6 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.Future;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -107,6 +106,8 @@ public class KafkaChannel extends BasicChannelSemantics {
 
     private static final Logger logger = LoggerFactory.getLogger(KafkaChannel.class);
 
+    private static final String READ_COMMITTED = "read_committed";
+
     private final Properties consumerProps = new Properties();
     private final Properties producerProps = new Properties();
 
@@ -126,8 +127,6 @@ public class KafkaChannel extends BasicChannelSemantics {
     private Integer staticPartitionId;
     private boolean useKafkaTransactions;
 
-    // used to indicate if a rebalance has occurred during the current transaction
-    AtomicBoolean rebalanceFlag = new AtomicBoolean();
     // This isn't a Kafka property per se, but we allow it to be configurable
     private long pollTimeout = DEFAULT_POLL_TIMEOUT;
 
@@ -204,6 +203,7 @@ public class KafkaChannel extends BasicChannelSemantics {
         }
 
         String transactionalID = ctx.getString(TRANSACTIONAL_ID);
+        useKafkaTransactions = false;
         if (transactionalID != null) {
             try {
                 ctx.put(
@@ -270,6 +270,19 @@ public class KafkaChannel extends BasicChannelSemantics {
         consumerProps.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootStrapServers);
         consumerProps.put(ConsumerConfig.GROUP_ID_CONFIG, groupId);
         consumerProps.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
+        if (useKafkaTransactions) {
+            // Records from aborted producer transactions must not be delivered, otherwise a put that was
+            // rolled back and then retried by the source would be seen twice.
+            String isolationLevel = consumerProps.getProperty(ConsumerConfig.ISOLATION_LEVEL_CONFIG);
+            if (isolationLevel != null && !READ_COMMITTED.equalsIgnoreCase(isolationLevel)) {
+                logger.warn(
+                        "Ignoring {}={} as Kafka transactions are enabled; using {}",
+                        ConsumerConfig.ISOLATION_LEVEL_CONFIG,
+                        isolationLevel,
+                        READ_COMMITTED);
+            }
+            consumerProps.put(ConsumerConfig.ISOLATION_LEVEL_CONFIG, READ_COMMITTED);
+        }
         //  The default value of `ssl.endpoint.identification.algorithm`
         //  is changed to `https`, since kafka client 2.0+
         //  And because flume does not accept an empty string as property value,
@@ -290,7 +303,7 @@ public class KafkaChannel extends BasicChannelSemantics {
             KafkaConsumer<String, byte[]> consumer = new KafkaConsumer<String, byte[]>(consumerProps);
             ConsumerAndRecords car = new ConsumerAndRecords(consumer, channelUUID);
             logger.info("Created new consumer to connect to Kafka");
-            car.consumer.subscribe(Arrays.asList(topic.get()), new ChannelRebalanceListener(rebalanceFlag));
+            car.consumer.subscribe(Arrays.asList(topic.get()), new ChannelRebalanceListener());
             car.offsets = new HashMap<TopicPartition, OffsetAndMetadata>();
             consumers.add(car);
             return car;
@@ -340,9 +353,7 @@ public class KafkaChannel extends BasicChannelSemantics {
         private boolean eventTaken = false;
 
         @Override
-        protected void doBegin() throws InterruptedException {
-            rebalanceFlag.set(false);
-        }
+        protected void doBegin() throws InterruptedException {}
 
         @Override
         protected void doPut(Event event) throws InterruptedException {
@@ -401,11 +412,6 @@ public class KafkaChannel extends BasicChannelSemantics {
                 events = Optional.of(new LinkedList<Event>());
             }
             Event e;
-            // Give the channel a chance to commit if there has been a rebalance
-            if (rebalanceFlag.get()) {
-                logger.debug("Returning null event after Consumer rebalance.");
-                return null;
-            }
             if (!consumerAndRecords.get().failedEvents.isEmpty()) {
                 e = consumerAndRecords.get().failedEvents.removeFirst();
             } else {
@@ -417,6 +423,14 @@ public class KafkaChannel extends BasicChannelSemantics {
                 try {
                     long startTime = System.nanoTime();
                     if (!consumerAndRecords.get().recordIterator.hasNext()) {
+                        // A rebalance can only happen inside poll(). If this consumer holds offsets of events that
+                        // have been taken but not yet committed, a partition revoked during the poll would be
+                        // handed to another consumer that re-reads those events from the last committed offset,
+                        // duplicating them. End the batch instead so the offsets are committed before polling.
+                        if (consumerAndRecords.get().hasUncommittedOffsets()) {
+                            logger.trace("Ending batch so taken offsets are committed before the next poll");
+                            return null;
+                        }
                         consumerAndRecords.get().poll();
                     }
                     if (consumerAndRecords.get().recordIterator.hasNext()) {
@@ -683,6 +697,10 @@ public class KafkaChannel extends BasicChannelSemantics {
             return sb.toString();
         }
 
+        private boolean hasUncommittedOffsets() {
+            return !offsets.isEmpty();
+        }
+
         private void saveOffsets(TopicPartition tp, OffsetAndMetadata oam) {
             offsets.put(tp, oam);
             if (logger.isTraceEnabled()) {
@@ -728,20 +746,14 @@ class ChannelCallback implements Callback {
     }
 }
 
+// Rebalances only occur inside poll(), and KafkaChannel never polls while a consumer holds uncommitted offsets,
+// so there is nothing to commit when partitions are revoked.
 class ChannelRebalanceListener implements ConsumerRebalanceListener {
     private static final Logger log = LoggerFactory.getLogger(ChannelRebalanceListener.class);
-    private AtomicBoolean rebalanceFlag;
 
-    public ChannelRebalanceListener(AtomicBoolean rebalanceFlag) {
-        this.rebalanceFlag = rebalanceFlag;
-    }
-
-    // Set a flag that a rebalance has occurred. Then we can commit the currently written transactions
-    // on the next doTake() pass.
     public void onPartitionsRevoked(Collection<TopicPartition> partitions) {
         for (TopicPartition partition : partitions) {
             log.info("topic {} - partition {} revoked.", partition.topic(), partition.partition());
-            rebalanceFlag.set(true);
         }
     }
 
