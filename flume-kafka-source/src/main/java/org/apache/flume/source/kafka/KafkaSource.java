@@ -67,6 +67,7 @@ import org.apache.flume.EventDeliveryException;
 import org.apache.flume.FlumeException;
 import org.apache.flume.Source;
 import org.apache.flume.avro.AvroFlumeEvent;
+import org.apache.flume.client.avro.AvroClassTrust;
 import org.apache.flume.conf.BatchSizeSupported;
 import org.apache.flume.conf.Configurable;
 import org.apache.flume.conf.ConfigurationException;
@@ -356,6 +357,8 @@ public class KafkaSource extends AbstractPollableSource implements Configurable,
      */
     @Override
     protected void doConfigure(Context context) throws FlumeException {
+        // Avro 1.12.2+ refuses to deserialize AvroFlumeEvent unless it is explicitly trusted
+        AvroClassTrust.install();
         this.context = context;
         headers = new HashMap<String, String>(4);
         tpAndOffsetMetadata = new HashMap<TopicPartition, OffsetAndMetadata>();

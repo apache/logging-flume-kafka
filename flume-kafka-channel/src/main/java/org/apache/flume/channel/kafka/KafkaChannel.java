@@ -76,6 +76,7 @@ import org.apache.flume.FlumeException;
 import org.apache.flume.avro.AvroFlumeEvent;
 import org.apache.flume.channel.BasicChannelSemantics;
 import org.apache.flume.channel.BasicTransactionSemantics;
+import org.apache.flume.client.avro.AvroClassTrust;
 import org.apache.flume.conf.ConfigurationException;
 import org.apache.flume.conf.LogPrivacyUtil;
 import org.apache.flume.event.Event;
@@ -184,6 +185,8 @@ public class KafkaChannel extends BasicChannelSemantics {
 
     @Override
     public void configure(Context ctx) {
+        // Avro 1.12.2+ refuses to deserialize AvroFlumeEvent unless it is explicitly trusted
+        AvroClassTrust.install();
         topicStr = ctx.getString(TOPIC_CONFIG);
         if (topicStr == null || topicStr.isEmpty()) {
             topicStr = DEFAULT_TOPIC;
