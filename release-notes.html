@@ -131,6 +131,22 @@
 </ul>
 </div>
 </div>
+<div class="sect2">
+<h3 id="release-notes-2-x-x-fixed"><a class="anchor" href="#release-notes-2-x-x-fixed"></a>Fixed</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Trust <code>AvroFlumeEvent</code> in Avro&#8217;s class allow-list so the Kafka channel and the Kafka source can read Flume events with Avro 1.12.2 and later.</p>
+</li>
+<li>
+<p>Force <code>isolation.level=read_committed</code> on the Kafka channel&#8217;s consumer when <code>transactionalId</code> is set, so events from aborted and retried put transactions are not delivered twice. (<a href="https://github.com/apache/logging-flume-kafka/issues/2">2</a>)</p>
+</li>
+<li>
+<p>Stop the Kafka channel from polling while a take transaction holds uncommitted offsets, so a consumer group rebalance no longer hands in-flight events to another consumer that delivers them again. A take batch now ends when the records of a single poll are used up. (<a href="https://github.com/apache/logging-flume-kafka/issues/2">2</a>)</p>
+</li>
+</ul>
+</div>
+</div>
 </div>
 </div>
 </article>
