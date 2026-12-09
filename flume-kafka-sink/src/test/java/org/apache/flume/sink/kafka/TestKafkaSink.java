@@ -61,6 +61,7 @@ import org.apache.flume.Sink;
 import org.apache.flume.Transaction;
 import org.apache.flume.avro.AvroFlumeEvent;
 import org.apache.flume.channel.MemoryChannel;
+import org.apache.flume.client.avro.AvroClassTrust;
 import org.apache.flume.conf.Configurables;
 import org.apache.flume.event.Event;
 import org.apache.flume.event.EventBuilder;
@@ -99,6 +100,7 @@ public class TestKafkaSink {
 
     @BeforeClass
     public static void setup() {
+        AvroClassTrust.install();
         testUtil.prepare();
         topicsList = new ArrayList<String>(3);
         topicsList.add(DEFAULT_TOPIC);

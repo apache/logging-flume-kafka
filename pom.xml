@@ -175,7 +175,7 @@
         <!-- `kafka-clients` and `avro-ipc` require different versions -->
         <groupId>com.github.luben</groupId>
         <artifactId>zstd-jni</artifactId>
-        <version>1.5.7-4</version>
+        <version>1.5.7-12</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

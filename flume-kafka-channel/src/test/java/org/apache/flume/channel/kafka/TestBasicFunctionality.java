@@ -21,6 +21,7 @@ import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.KEY_HEADE
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.TOPIC_CONFIG;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.ExecutorCompletionService;
@@ -195,9 +196,63 @@ public class TestBasicFunctionality extends TestKafkaChannelBase {
             Event event = channel.take();
             if (event != null) {
                 takeEventsList.add(event);
+            } else {
+                // The channel ends a batch rather than polling while it holds uncommitted offsets
+                txn.commit();
+                txn.close();
+                txn = channel.getTransaction();
+                txn.begin();
             }
         }
         txn.commit();
         txn.close();
+    }
+
+    @Test
+    public void testIsolationLevelForcedWithKafkaTransactions() throws Exception {
+        Context context = prepareDefaultContext(false, true);
+        context.put(KafkaChannelConfiguration.KAFKA_CONSUMER_PREFIX + "isolation.level", "read_uncommitted");
+        KafkaChannel channel = createChannel(context);
+        Assert.assertEquals("read_committed", channel.getConsumerProps().getProperty("isolation.level"));
+
+        // Without transactions the user's setting (or Kafka's default) is left alone
+        channel.configure(prepareDefaultContext(false, false));
+        Assert.assertNull(channel.getConsumerProps().getProperty("isolation.level"));
+    }
+
+    /**
+     * A rebalance can only happen inside poll(). The channel must not poll while the current
+     * transaction holds taken but uncommitted offsets, otherwise a revoked partition's events would
+     * be re-read by its new owner.
+     */
+    @Test
+    public void testNoPollWithUncommittedTakes() throws Exception {
+        Context context = prepareDefaultContext(false);
+        context.put(KafkaChannelConfiguration.KAFKA_CONSUMER_PREFIX + "max.poll.records", "1");
+        KafkaChannel channel = createChannel(context);
+        channel.start();
+        KafkaProducer<String, byte[]> producer = new KafkaProducer<>(channel.getProducerProps());
+        for (int i = 0; i < 3; i++) {
+            producer.send(new ProducerRecord<>(topic, 0, null, String.valueOf(i).getBytes()))
+                    .get();
+        }
+        producer.close();
+
+        List<String> taken = new ArrayList<>();
+        long deadline = System.currentTimeMillis() + 30000;
+        while (taken.size() < 3 && System.currentTimeMillis() < deadline) {
+            Transaction txn = channel.getTransaction();
+            txn.begin();
+            Event first = channel.take();
+            if (first != null) {
+                taken.add(new String(first.getBody()));
+                // The single polled record is used up, so the next take must end the batch
+                Assert.assertNull(channel.take());
+            }
+            txn.commit();
+            txn.close();
+        }
+        Assert.assertEquals(Arrays.asList("0", "1", "2"), taken);
+        channel.stop();
     }
 }
