@@ -40,7 +40,7 @@
     </dependency>
     <dependency>
       <groupId>org.apache.flume</groupId>
-      <artifactId>flume-sdk-test</artifactId>
+      <artifactId>flume-core-test</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
