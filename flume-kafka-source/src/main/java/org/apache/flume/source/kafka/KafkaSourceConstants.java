@@ -40,13 +40,14 @@ public class KafkaSourceConstants {
     public static final boolean DEFAULT_AVRO_EVENT = false;
 
     // flume event headers
-    public static final String DEFAULT_TOPIC_HEADER = "topic";
-    public static final String KEY_HEADER = "key";
+    public static final String DEFAULT_TOPIC_HEADER = "flume.kafka.topic";
+    public static final String DEFAULT_KEY_HEADER = "flume.kafka.key";
     public static final String TIMESTAMP_HEADER = "timestamp";
-    public static final String PARTITION_HEADER = "partition";
-    public static final String OFFSET_HEADER = "offset";
+    public static final String PARTITION_HEADER = "flume.kafka.partition";
+    public static final String OFFSET_HEADER = "flume.kafka.offset";
 
     public static final String SET_TOPIC_HEADER = "setTopicHeader";
     public static final boolean DEFAULT_SET_TOPIC_HEADER = true;
     public static final String TOPIC_HEADER = "topicHeader";
+    public static final String KEY_HEADER_NAME = "keyHeader";
 }

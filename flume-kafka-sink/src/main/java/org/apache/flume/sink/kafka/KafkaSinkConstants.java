@@ -32,8 +32,9 @@ public class KafkaSinkConstants {
 
     public static final String TRANSACTIONAL_ID = KAFKA_PREFIX + "producer." + ProducerConfig.TRANSACTIONAL_ID_CONFIG;
 
-    public static final String KEY_HEADER = "key";
-    public static final String DEFAULT_TOPIC_OVERRIDE_HEADER = "topic";
+    public static final String KEY_HEADER_NAME = "keyHeader";
+    public static final String DEFAULT_KEY_HEADER = "flume.kafka.key";
+    public static final String DEFAULT_TOPIC_OVERRIDE_HEADER = "flume.kafka.topic";
     public static final String TOPIC_OVERRIDE_HEADER = "topicHeader";
     public static final String TIMESTAMP_HEADER = "timestampHeader";
     public static final String ALLOW_TOPIC_OVERRIDE_HEADER = "allowTopicOverride";

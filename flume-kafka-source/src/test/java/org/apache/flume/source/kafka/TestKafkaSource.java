@@ -700,7 +700,7 @@ public class TestKafkaSource {
         assertEquals(Status.READY, status);
         Assert.assertEquals("hello, world", new String(events.get(0).getBody(), Charsets.UTF_8));
 
-        Assert.assertEquals(topic0, events.get(0).getHeaders().get("topic"));
+        Assert.assertEquals(topic0, events.get(0).getHeaders().get(DEFAULT_TOPIC_HEADER));
 
         kafkaSource.stop();
         events.clear();

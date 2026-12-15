@@ -28,12 +28,13 @@ import static org.apache.flume.source.kafka.KafkaSourceConstants.DEFAULT_BATCH_D
 import static org.apache.flume.source.kafka.KafkaSourceConstants.DEFAULT_BATCH_SIZE;
 import static org.apache.flume.source.kafka.KafkaSourceConstants.DEFAULT_GROUP_ID;
 import static org.apache.flume.source.kafka.KafkaSourceConstants.DEFAULT_KEY_DESERIALIZER;
+import static org.apache.flume.source.kafka.KafkaSourceConstants.DEFAULT_KEY_HEADER;
 import static org.apache.flume.source.kafka.KafkaSourceConstants.DEFAULT_SET_TOPIC_HEADER;
 import static org.apache.flume.source.kafka.KafkaSourceConstants.DEFAULT_TOPIC_HEADER;
 import static org.apache.flume.source.kafka.KafkaSourceConstants.DEFAULT_VALUE_DESERIALIZER;
 import static org.apache.flume.source.kafka.KafkaSourceConstants.KAFKA_CONSUMER_PREFIX;
 import static org.apache.flume.source.kafka.KafkaSourceConstants.KAFKA_HEADER;
-import static org.apache.flume.source.kafka.KafkaSourceConstants.KEY_HEADER;
+import static org.apache.flume.source.kafka.KafkaSourceConstants.KEY_HEADER_NAME;
 import static org.apache.flume.source.kafka.KafkaSourceConstants.OFFSET_HEADER;
 import static org.apache.flume.source.kafka.KafkaSourceConstants.PARTITION_HEADER;
 import static org.apache.flume.source.kafka.KafkaSourceConstants.SET_TOPIC_HEADER;
@@ -145,6 +146,7 @@ public class KafkaSource extends AbstractPollableSource implements Configurable,
     private String bootstrapServers;
     private String groupId = DEFAULT_GROUP_ID;
     private String topicHeader = null;
+    private String keyHeader = null;
     private boolean setTopicHeader;
     private Map<String, String> headerMap;
 
@@ -286,7 +288,7 @@ public class KafkaSource extends AbstractPollableSource implements Configurable,
                 }
 
                 if (kafkaKey != null) {
-                    headers.put(KEY_HEADER, kafkaKey);
+                    headers.put(keyHeader, kafkaKey);
                 }
 
                 if (log.isTraceEnabled()) {
@@ -403,6 +405,8 @@ public class KafkaSource extends AbstractPollableSource implements Configurable,
         setTopicHeader = context.getBoolean(SET_TOPIC_HEADER, DEFAULT_SET_TOPIC_HEADER);
 
         topicHeader = context.getString(TOPIC_HEADER, DEFAULT_TOPIC_HEADER);
+
+        keyHeader = context.getString(KEY_HEADER_NAME, DEFAULT_KEY_HEADER);
 
         headerMap = context.getSubProperties(KAFKA_HEADER);
 

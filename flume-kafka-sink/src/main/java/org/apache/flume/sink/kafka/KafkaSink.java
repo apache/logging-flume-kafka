@@ -115,6 +115,7 @@ public class KafkaSink extends AbstractSink implements Configurable, BatchSizeSu
     private Integer staticPartitionId = null;
     private boolean allowTopicOverride;
     private String topicHeader = null;
+    private String keyHeader = null;
     private String timestampHeader = null;
     private Map<String, String> headerMap;
 
@@ -186,7 +187,7 @@ public class KafkaSink extends AbstractSink implements Configurable, BatchSizeSu
                     eventTopic = topic;
                 }
 
-                eventKey = headers.get(KafkaSinkConstants.KEY_HEADER);
+                eventKey = headers.get(keyHeader);
                 if (logger.isTraceEnabled()) {
                     if (LogPrivacyUtil.allowLogRawData()) {
                         logger.trace("{Event} " + eventTopic + " : " + eventKey + " : "
@@ -383,6 +384,8 @@ public class KafkaSink extends AbstractSink implements Configurable, BatchSizeSu
 
         topicHeader = context.getString(
                 KafkaSinkConstants.TOPIC_OVERRIDE_HEADER, KafkaSinkConstants.DEFAULT_TOPIC_OVERRIDE_HEADER);
+
+        keyHeader = context.getString(KafkaSinkConstants.KEY_HEADER_NAME, KafkaSinkConstants.DEFAULT_KEY_HEADER);
 
         String transactionalID = context.getString(KafkaSinkConstants.TRANSACTIONAL_ID);
         if (transactionalID != null) {

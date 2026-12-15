@@ -21,6 +21,7 @@ import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.DEFAULT_A
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.DEFAULT_AUTO_OFFSET_RESET;
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.DEFAULT_GROUP_ID;
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.DEFAULT_KEY_DESERIALIZER;
+import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.DEFAULT_KEY_HEADER;
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.DEFAULT_KEY_SERIALIZER;
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.DEFAULT_PARSE_AS_FLUME_EVENT;
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.DEFAULT_POLL_TIMEOUT;
@@ -29,7 +30,7 @@ import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.DEFAULT_V
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.DEFAULT_VALUE_SERIAIZER;
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.KAFKA_CONSUMER_PREFIX;
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.KAFKA_PRODUCER_PREFIX;
-import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.KEY_HEADER;
+import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.KEY_HEADER_NAME;
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.PARSE_AS_FLUME_EVENT;
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.PARTITION_HEADER_NAME;
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.POLL_TIMEOUT;
@@ -125,6 +126,7 @@ public class KafkaChannel extends BasicChannelSemantics {
     private String topicStr = DEFAULT_TOPIC;
     private String groupId = DEFAULT_GROUP_ID;
     private String partitionHeader = null;
+    private String keyHeader = DEFAULT_KEY_HEADER;
     private Integer staticPartitionId;
     private boolean useKafkaTransactions;
 
@@ -229,6 +231,7 @@ public class KafkaChannel extends BasicChannelSemantics {
 
         staticPartitionId = ctx.getInteger(STATIC_PARTITION_CONF);
         partitionHeader = ctx.getString(PARTITION_HEADER_NAME);
+        keyHeader = ctx.getString(KEY_HEADER_NAME, DEFAULT_KEY_HEADER);
 
         if (logger.isDebugEnabled() && LogPrivacyUtil.allowLogPrintConfig()) {
             logger.debug("Kafka properties: {}", ctx);
@@ -364,7 +367,7 @@ public class KafkaChannel extends BasicChannelSemantics {
             if (!producerRecords.isPresent()) {
                 producerRecords = Optional.of(new LinkedList<ProducerRecord<String, byte[]>>());
             }
-            String key = event.getHeaders().get(KEY_HEADER);
+            String key = event.getHeaders().get(keyHeader);
 
             Integer partitionId = null;
             try {
@@ -446,7 +449,7 @@ public class KafkaChannel extends BasicChannelSemantics {
 
                         // Add the key to the header
                         if (record.key() != null) {
-                            e.getHeaders().put(KEY_HEADER, record.key());
+                            e.getHeaders().put(keyHeader, record.key());
                         }
 
                         long endTime = System.nanoTime();
