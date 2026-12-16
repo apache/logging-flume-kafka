@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entry xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns="https://logging.apache.org/xml/ns"
+       xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
+       type="changed">
+  <issue id="15" link="https://github.com/apache/logging-flume-kafka/pull/15"/>
+  <description format="asciidoc">Move the event headers used by the Kafka components under the `flume.kafka.` prefix: the topic and key headers default to `flume.kafka.topic` and `flume.kafka.key`, and the Kafka source stores the partition and offset of a message in `flume.kafka.partition` and `flume.kafka.offset`. The name of the key header can be set with the new `keyHeader` property of the Kafka source, sink and channel. Set `topicHeader` to `topic` and `keyHeader` to `key` to keep the previous names.</description>
+</entry>

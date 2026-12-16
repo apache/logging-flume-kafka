@@ -20,11 +20,15 @@ import static org.apache.flume.shared.kafka.KafkaSSLUtil.SSL_DISABLE_FQDN_CHECK;
 import static org.apache.flume.sink.kafka.KafkaSinkConstants.AVRO_EVENT;
 import static org.apache.flume.sink.kafka.KafkaSinkConstants.BATCH_SIZE;
 import static org.apache.flume.sink.kafka.KafkaSinkConstants.BOOTSTRAP_SERVERS_CONFIG;
+import static org.apache.flume.sink.kafka.KafkaSinkConstants.DEFAULT_KEY_HEADER;
 import static org.apache.flume.sink.kafka.KafkaSinkConstants.DEFAULT_KEY_SERIALIZER;
 import static org.apache.flume.sink.kafka.KafkaSinkConstants.DEFAULT_TOPIC;
+import static org.apache.flume.sink.kafka.KafkaSinkConstants.DEFAULT_TOPIC_OVERRIDE_HEADER;
 import static org.apache.flume.sink.kafka.KafkaSinkConstants.KAFKA_PREFIX;
 import static org.apache.flume.sink.kafka.KafkaSinkConstants.KAFKA_PRODUCER_PREFIX;
+import static org.apache.flume.sink.kafka.KafkaSinkConstants.KEY_HEADER_NAME;
 import static org.apache.flume.sink.kafka.KafkaSinkConstants.TOPIC_CONFIG;
+import static org.apache.flume.sink.kafka.KafkaSinkConstants.TOPIC_OVERRIDE_HEADER;
 import static org.apache.flume.sink.kafka.KafkaSinkConstants.TRANSACTIONAL_ID;
 import static org.apache.kafka.clients.CommonClientConfigs.SECURITY_PROTOCOL_CONFIG;
 import static org.apache.kafka.clients.producer.ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG;
@@ -231,8 +235,8 @@ public class TestKafkaSink {
 
         String msg = "test-topic-and-key-from-header";
         Map<String, String> headers = new HashMap<String, String>();
-        headers.put("topic", TestConstants.CUSTOM_TOPIC);
-        headers.put("key", TestConstants.CUSTOM_KEY);
+        headers.put(DEFAULT_TOPIC_OVERRIDE_HEADER, TestConstants.CUSTOM_TOPIC);
+        headers.put(DEFAULT_KEY_HEADER, TestConstants.CUSTOM_KEY);
         Transaction tx = memoryChannel.getTransaction();
         tx.begin();
         Event event = EventBuilder.withBody(msg.getBytes(), headers);
@@ -253,6 +257,50 @@ public class TestKafkaSink {
     }
 
     @Test
+    public void testTopicAndKeyFromConfiguredHeaders() {
+        Sink kafkaSink = new KafkaSink();
+        Context context = prepareDefaultContext();
+        context.put(TOPIC_OVERRIDE_HEADER, "topic");
+        context.put(KEY_HEADER_NAME, "key");
+        Configurables.configure(kafkaSink, context);
+        Channel memoryChannel = new MemoryChannel();
+        Configurables.configure(memoryChannel, context);
+        kafkaSink.setChannel(memoryChannel);
+        kafkaSink.start();
+
+        String msg = "test-topic-and-key-from-configured-headers";
+        Map<String, String> headers = new HashMap<String, String>();
+        headers.put("topic", TestConstants.CUSTOM_TOPIC);
+        headers.put("key", TestConstants.CUSTOM_KEY);
+        Transaction tx = memoryChannel.getTransaction();
+        tx.begin();
+        Event event = EventBuilder.withBody(msg.getBytes(), headers);
+        memoryChannel.put(event);
+        tx.commit();
+        tx.close();
+
+        try {
+            Sink.Status status = kafkaSink.process();
+            if (status == Sink.Status.BACKOFF) {
+                fail("Error Occurred");
+            }
+        } catch (EventDeliveryException ex) {
+            fail(ex.getMessage());
+        }
+
+        ConsumerRecords<String, String> recs = pollConsumerRecords(TestConstants.CUSTOM_TOPIC);
+        assertNotNull(recs);
+        boolean match = false;
+        for (ConsumerRecord<String, String> record : recs.records(TestConstants.CUSTOM_TOPIC)) {
+            if (msg.equals(record.value())) {
+                assertEquals(TestConstants.CUSTOM_KEY, record.key());
+                match = true;
+            }
+        }
+        assertTrue("No message matches " + msg, match);
+    }
+
+    @Test
     public void testTimestampAndHeaders() {
         Sink kafkaSink = new KafkaSink();
         Context context = prepareDefaultContext();
@@ -270,8 +318,8 @@ public class TestKafkaSink {
         Map<String, String> headers = new HashMap<String, String>();
         long now = System.currentTimeMillis();
         headers.put("timestamp", Long.toString(now));
-        headers.put("topic", TestConstants.CUSTOM_TOPIC);
-        headers.put("key", TestConstants.CUSTOM_KEY);
+        headers.put(DEFAULT_TOPIC_OVERRIDE_HEADER, TestConstants.CUSTOM_TOPIC);
+        headers.put(DEFAULT_KEY_HEADER, TestConstants.CUSTOM_KEY);
         headers.put("correlator", "12345");
         headers.put("method", "testTimestampAndHeaders");
         Transaction tx = memoryChannel.getTransaction();
@@ -423,8 +471,8 @@ public class TestKafkaSink {
         String msg = "test-avro-event";
 
         Map<String, String> headers = new HashMap<String, String>();
-        headers.put("topic", TestConstants.CUSTOM_TOPIC);
-        headers.put("key", TestConstants.CUSTOM_KEY);
+        headers.put(DEFAULT_TOPIC_OVERRIDE_HEADER, TestConstants.CUSTOM_TOPIC);
+        headers.put(DEFAULT_KEY_HEADER, TestConstants.CUSTOM_KEY);
         headers.put(TestConstants.HEADER_1_KEY, TestConstants.HEADER_1_VALUE);
         Transaction tx = memoryChannel.getTransaction();
         tx.begin();
@@ -464,7 +512,9 @@ public class TestKafkaSink {
         assertEquals(
                 TestConstants.HEADER_1_VALUE,
                 eventHeaders.get(new Utf8(TestConstants.HEADER_1_KEY)).toString());
-        assertEquals(TestConstants.CUSTOM_KEY, eventHeaders.get(new Utf8("key")).toString());
+        assertEquals(
+                TestConstants.CUSTOM_KEY,
+                eventHeaders.get(new Utf8(DEFAULT_KEY_HEADER)).toString());
     }
 
     private ConsumerRecords<String, String> pollConsumerRecords(String topic) {
@@ -607,7 +657,7 @@ public class TestKafkaSink {
         tx.begin();
 
         Map<String, String> headers = new HashMap<String, String>();
-        headers.put("topic", topic);
+        headers.put(DEFAULT_TOPIC_OVERRIDE_HEADER, topic);
         switch (option) {
             case VALIDBUTOUTOFRANGE:
                 headers.put("partition-header", "9");
@@ -681,7 +731,7 @@ public class TestKafkaSink {
                 KafkaPartitionTestUtil.generateSkewedMessageList(scenario, numMsgs, partitionMap, numPtns, staticPtn);
 
         for (Event event : orderedEvents) {
-            event.getHeaders().put("topic", topic);
+            event.getHeaders().put(DEFAULT_TOPIC_OVERRIDE_HEADER, topic);
             memoryChannel.put(event);
         }
 

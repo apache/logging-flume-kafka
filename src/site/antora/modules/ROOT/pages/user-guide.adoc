@@ -51,10 +51,11 @@ on the KafkaSink or with the parseAsFlumeEvent property on the Kafka Channel thi
 any Flume headers sent on the producing side.
 |setTopicHeader |true |When set to true, stores the topic of the retrieved message into a header, defined by the
 `topicHeader` property.
-|topicHeader |topic |Defines the name of the header in which to store the name of the topic the message was received
+|topicHeader |flume.kafka.topic |Defines the name of the header in which to store the name of the topic the message was received
 from, if the `setTopicHeader` property is set to `true`. Care should be taken if combining
 with the Kafka Sink `topicHeader` property so as to avoid sending the message back to the same
 topic in a loop.
+|keyHeader |flume.kafka.key |Defines the name of the header in which to store the key of the message, if the message has one.
 |timestampHeader |-- |If present the Kafka message timestamp value will be copied into the specified Flume header name.
 |header.NAME |-- |Used to identify which headers from the Kafka message should be added as a FLume header. The value
 of NAME should match the Flume header name and the value should be the name of the header to be used
@@ -712,7 +713,7 @@ This can be a partial list of brokers, but we recommend at least two for HA.
 The format is comma separated list of hostname:port
 |kafka.topic |default-flume-topic |The topic in Kafka to which the messages will be published. If this parameter is configured,
 messages will be published to this topic.
-If the event header contains a "topic" field, the event will be published to that topic
+If the event has a header named by the `topicHeader` property (`flume.kafka.topic` by default), the event will be published to that topic
 overriding the topic configured here.
 Arbitrary header substitution is supported, eg. %++{++header} is replaced with value of event header named "header".
 (If using the substitution, it is recommended to set "auto.create.topics.enable" property of Kafka broker to true.)
@@ -733,8 +734,9 @@ from the event header and send the message to the specified partition of the top
 value represents an invalid partition, an EventDeliveryException will be thrown. If the header value
 is present then this setting overrides `defaultPartitionId`.
 |allowTopicOverride |true |When set, the sink will allow a message to be produced into a topic specified by the `topicHeader` property (if provided).
-|topicHeader |topic |When set in conjunction with `allowTopicOverride` will produce a message into the value of the header named using the value of this property.
+|topicHeader |flume.kafka.topic |When set in conjunction with `allowTopicOverride` will produce a message into the value of the header named using the value of this property.
 Care should be taken when using in conjunction with the Kafka Source `topicHeader` property to avoid creating a loopback.
+|keyHeader |flume.kafka.key |The header containing the key of the message.
 |timestampHeader |-- |The header containing the caller provided timestamp value to use. If not provided the current time will
 be used.
 |header.NAME |-- |Used to identify which headers from the Flume Event should be passed to Kafka. The value of NAME should match
@@ -750,9 +752,9 @@ For example: kafka.producer.linger.ms
 
 [NOTE]
 ====
-Kafka Sink uses the `topic` and `key` properties from the FlumeEvent headers to send events to Kafka.
-If `topic` exists in the headers, the event will be sent to that specific topic, overriding the topic configured for the Sink.
-If `key` exists in the headers, the key will used by Kafka to partition the data between the topic partitions. Events with same key
+Kafka Sink uses the headers named by the `topicHeader` and `keyHeader` properties (`flume.kafka.topic` and `flume.kafka.key` by default) to send events to Kafka.
+If the topic header exists, the event will be sent to that specific topic, overriding the topic configured for the Sink.
+If the key header exists, the key will used by Kafka to partition the data between the topic partitions. Events with same key
 will be sent to the same partition. If the key is null, events will be sent to random partitions.
 ====
 
@@ -1347,6 +1349,8 @@ partitioner specified by `kafka.partitioner.class`).
 from the event header and send the message to the specified partition of the topic. If the
 value represents an invalid partition the event will not be accepted into the channel. If the header value
 is present then this setting overrides `defaultPartitionId`.
+|keyHeader |flume.kafka.key |The header containing the key of the message sent to Kafka.
+The key of a message read from Kafka is stored in the same header.
 |kafka.consumer.auto.offset.reset |latest |What to do when there is no initial offset in Kafka or if the current offset does not exist any more on the server
 (e.g. because that data has been deleted):
 earliest: automatically reset the offset to the earliest offset

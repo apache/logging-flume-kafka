@@ -16,7 +16,7 @@
  */
 package org.apache.flume.channel.kafka;
 
-import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.KEY_HEADER;
+import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.DEFAULT_KEY_HEADER;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -72,7 +72,7 @@ public class TestParseAsFlumeEvent extends TestKafkaChannelBase {
         for (int i = 0; i < 50; i++) {
             finals.put(
                     Integer.parseInt(new String(events.get(i).getBody())),
-                    events.get(i).getHeaders().get(KEY_HEADER));
+                    events.get(i).getHeaders().get(DEFAULT_KEY_HEADER));
         }
         for (int i = 0; i < 50; i++) {
             Assert.assertTrue(finals.keySet().contains(i));
@@ -102,7 +102,7 @@ public class TestParseAsFlumeEvent extends TestKafkaChannelBase {
         Transaction tx = channel.getTransaction();
         tx.begin();
         for (int i = 0; i < msgs.size(); i++) {
-            headers.put(KEY_HEADER, String.valueOf(i) + "-header");
+            headers.put(DEFAULT_KEY_HEADER, String.valueOf(i) + "-header");
             channel.put(EventBuilder.withBody(msgs.get(i).getBytes(), headers));
         }
         tx.commit();
@@ -113,7 +113,7 @@ public class TestParseAsFlumeEvent extends TestKafkaChannelBase {
         for (int i = 0; i < 50; i++) {
             finals.put(
                     Integer.parseInt(new String(events.get(i).getBody())),
-                    events.get(i).getHeaders().get(KEY_HEADER));
+                    events.get(i).getHeaders().get(DEFAULT_KEY_HEADER));
         }
         for (int i = 0; i < 50; i++) {
             Assert.assertTrue(finals.keySet().contains(i));

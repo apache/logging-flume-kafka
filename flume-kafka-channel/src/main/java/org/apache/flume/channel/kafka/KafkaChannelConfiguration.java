@@ -39,7 +39,8 @@ public class KafkaChannelConfiguration {
     public static final String POLL_TIMEOUT = KAFKA_PREFIX + "pollTimeout";
     public static final long DEFAULT_POLL_TIMEOUT = 500;
 
-    public static final String KEY_HEADER = "key";
+    public static final String KEY_HEADER_NAME = "keyHeader";
+    public static final String DEFAULT_KEY_HEADER = "flume.kafka.key";
 
     public static final String DEFAULT_AUTO_OFFSET_RESET = "earliest";
 

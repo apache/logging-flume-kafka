@@ -17,7 +17,7 @@
 package org.apache.flume.channel.kafka;
 
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.BOOTSTRAP_SERVERS_CONFIG;
-import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.KEY_HEADER;
+import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.DEFAULT_KEY_HEADER;
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.TOPIC_CONFIG;
 
 import java.util.ArrayList;
@@ -123,7 +123,7 @@ public class TestBasicFunctionality extends TestKafkaChannelBase {
         wait(submitterSvc, 5);
         List<String> finals = new ArrayList<>(50);
         for (int i = 0; i < 50; i++) {
-            finals.add(i, events.get(i).getHeaders().get(KEY_HEADER));
+            finals.add(i, events.get(i).getHeaders().get(DEFAULT_KEY_HEADER));
         }
         for (int i = 0; i < 50; i++) {
             Assert.assertTrue(finals.get(i) == null);
