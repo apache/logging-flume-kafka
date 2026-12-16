@@ -208,11 +208,16 @@ any Flume headers sent on the producing side.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">topicHeader</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">topic</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">flume.kafka.topic</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Defines the name of the header in which to store the name of the topic the message was received
 from, if the <code>setTopicHeader</code> property is set to <code>true</code>. Care should be taken if combining
 with the Kafka Sink <code>topicHeader</code> property so as to avoid sending the message back to the same
 topic in a loop.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">keyHeader</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">flume.kafka.key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines the name of the header in which to store the key of the message, if the message has one.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">timestampHeader</p></td>
@@ -1110,7 +1115,7 @@ The format is comma separated list of hostname:port</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">default-flume-topic</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The topic in Kafka to which the messages will be published. If this parameter is configured,
 messages will be published to this topic.
-If the event header contains a "topic" field, the event will be published to that topic
+If the event has a header named by the <code>topicHeader</code> property (<code>flume.kafka.topic</code> by default), the event will be published to that topic
 overriding the topic configured here.
 Arbitrary header substitution is supported, eg. %{header} is replaced with value of event header named "header".
 (If using the substitution, it is recommended to set "auto.create.topics.enable" property of Kafka broker to true.)</p></td>
@@ -1158,9 +1163,14 @@ is present then this setting overrides <code>defaultPartitionId</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">topicHeader</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">topic</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">flume.kafka.topic</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">When set in conjunction with <code>allowTopicOverride</code> will produce a message into the value of the header named using the value of this property.
 Care should be taken when using in conjunction with the Kafka Source <code>topicHeader</code> property to avoid creating a loopback.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">keyHeader</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">flume.kafka.key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The header containing the key of the message.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">timestampHeader</p></td>
@@ -1203,9 +1213,9 @@ For example: kafka.producer.linger.ms</p></td>
 </td>
 <td class="content">
 <div class="paragraph">
-<p>Kafka Sink uses the <code>topic</code> and <code>key</code> properties from the FlumeEvent headers to send events to Kafka.
-If <code>topic</code> exists in the headers, the event will be sent to that specific topic, overriding the topic configured for the Sink.
-If <code>key</code> exists in the headers, the key will used by Kafka to partition the data between the topic partitions. Events with same key
+<p>Kafka Sink uses the headers named by the <code>topicHeader</code> and <code>keyHeader</code> properties (<code>flume.kafka.topic</code> and <code>flume.kafka.key</code> by default) to send events to Kafka.
+If the topic header exists, the event will be sent to that specific topic, overriding the topic configured for the Sink.
+If the key header exists, the key will used by Kafka to partition the data between the topic partitions. Events with same key
 will be sent to the same partition. If the key is null, events will be sent to random partitions.</p>
 </div>
 </td>
@@ -2043,6 +2053,12 @@ partitioner specified by <code>kafka.partitioner.class</code>).</p></td>
 from the event header and send the message to the specified partition of the topic. If the
 value represents an invalid partition the event will not be accepted into the channel. If the header value
 is present then this setting overrides <code>defaultPartitionId</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">keyHeader</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">flume.kafka.key</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The header containing the key of the message sent to Kafka.
+The key of a message read from Kafka is stored in the same header.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">kafka.consumer.auto.offset.reset</p></td>
