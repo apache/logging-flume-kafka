@@ -63,6 +63,7 @@
 
     <!-- Dependency versions -->
     <dropwizard-metrics.version>4.2.39</dropwizard-metrics.version>
+    <junit-vintage.version>5.13.1</junit-vintage.version>
     <kafka.version>4.3.1</kafka.version>
     <scala.version>2.13</scala.version>
     <scala-library.version>2.13.9</scala-library.version>
@@ -169,6 +170,12 @@
         <version>${dropwizard-metrics.version}</version>
       </dependency>
 
+      <dependency>
+        <groupId>org.junit.vintage</groupId>
+        <artifactId>junit-vintage-engine</artifactId>
+        <version>${junit-vintage.version}</version>
+      </dependency>
+
       <!-- Transitive dependencies pinned to satisfy `requireUpperBoundDeps`,
            so that resolution does not depend on declaration order. -->
       <dependency>
@@ -191,7 +198,7 @@
           <dependency>
             <groupId>org.junit.vintage</groupId>
             <artifactId>junit-vintage-engine</artifactId>
-            <version>5.13.1</version>
+            <version>${junit-vintage.version}</version>
           </dependency>
         </dependencies>
       </plugin>
