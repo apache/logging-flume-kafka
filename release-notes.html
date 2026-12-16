@@ -129,6 +129,9 @@
 <p>Move the event headers used by the Kafka components under the <code>flume.kafka.</code> prefix: the topic and key headers default to <code>flume.kafka.topic</code> and <code>flume.kafka.key</code>, and the Kafka source stores the partition and offset of a message in <code>flume.kafka.partition</code> and <code>flume.kafka.offset</code>. The name of the key header can be set with the new <code>keyHeader</code> property of the Kafka source, sink and channel. Set <code>topicHeader</code> to <code>topic</code> and <code>keyHeader</code> to <code>key</code> to keep the previous names. (<a href="https://github.com/apache/logging-flume-kafka/pull/15">15</a>)</p>
 </li>
 <li>
+<p>Move the <code>org.apache.flume.instrumentation.kafka</code> package with the Kafka channel, sink and source counters from <code>flume-core</code> to <code>flume-shared-kafka</code>. The class names do not change.</p>
+</li>
+<li>
 <p>Depend on the merged Flume core artifacts <code>flume-sdk</code> and <code>flume-core</code>, and on <code>flume-avro-client</code> instead of <code>flume-rpc-avro</code>.</p>
 </li>
 </ul>
