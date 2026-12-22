@@ -1,0 +1,7 @@
+The Apache Logging Services team is pleased to announce the `{{VERSION}}` release of Apache {{PROJECT_NAME}}. Apache Flume is a distributed, reliable, and available service for efficiently collecting, aggregating, and moving large amounts of log data. Apache Flume Kafka provides the Kafka source, which consumes events from Kafka topics, the Kafka sink, which publishes events to Kafka topics, and the Kafka channel, which buffers events durably in a Kafka topic. For further information (support, download, etc.) see the project website[1]. The release can be downloaded from the download page[2], and its changes are listed in the release notes[3].
+
+[1] https://logging.apache.org/flume/2.x/kafka/index.html
+[2] https://logging.apache.org/flume/2.x/kafka/download.html
+[3] https://logging.apache.org/flume/2.x/kafka/release-notes.html
+
+{{YOUR_FULL_NAME}} ({{YOUR_ASF_ID}})
