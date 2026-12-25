@@ -4,5 +4,6 @@
        xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
        type="fixed">
   <issue id="2" link="https://github.com/apache/logging-flume-kafka/issues/2"/>
-  <description format="asciidoc">Stop the Kafka channel from polling while a take transaction holds uncommitted offsets, so a consumer group rebalance no longer hands in-flight events to another consumer that delivers them again. A take batch now ends when the records of a single poll are used up.</description>
+  <issue id="13" link="https://github.com/apache/logging-flume-kafka/pull/13"/>
+  <description format="asciidoc">Fix the Kafka channel delivering events twice when its consumer group is rebalanced. A take batch now ends when the records of a single poll are used up</description>
 </entry>

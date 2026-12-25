@@ -1,0 +1,62 @@
+////
+Licensed to the Apache Software Foundation (ASF) under one or more
+contributor license agreements. See the NOTICE file distributed with
+this work for additional information regarding copyright ownership.
+The ASF licenses this file to You under the Apache License, Version 2.0
+(the "License"); you may not use this file except in compliance with
+the License. You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+////
+= Welcome to Apache Flume Kafka!
+
+Apache Flume is a distributed, reliable, and available service
+for efficiently collecting, aggregating, and moving large amounts of log data.
+It has a simple and flexible architecture based on streaming data flows.
+It is robust and fault tolerant,
+with tunable reliability mechanisms and many failover and recovery mechanisms.
+
+Apache Flume Kafka provides the components
+that let Flume agents interact with https://kafka.apache.org[Apache Kafka]:
+
+* `flume-kafka-source`: the Kafka source, which consumes events from Kafka topics,
+* `flume-kafka-sink`: the Kafka sink, which publishes events to Kafka topics,
+* `flume-kafka-channel`: the Kafka channel, which buffers events durably in a Kafka topic,
+* `flume-shared-kafka`: the code shared by the other artifacts.
+
+The source, sink and channel are selected with the `kafka` type.
+
+Apache Flume Kafka is licensed under the Apache License, Version 2.0.
+
+== Documentation
+
+The documentation of Flume Kafka is published on
+https://logging.apache.org/flume/2.x/kafka[the Flume Kafka website].
+Its sources are in the `src/site` directory.
+The documentation of Flume itself is published on
+https://logging.apache.org/flume/2.x[the Flume website].
+
+== Contact us!
+
+* Support and mailing lists:
+  https://logging.apache.org/support.html[Logging Services support]
+* Issues: https://github.com/apache/logging-flume-kafka/issues[GitHub issues].
+* Security vulnerabilities:
+  mailto:security@logging.apache.org[security@logging.apache.org]
+
+== Compiling Flume Kafka
+
+Compiling Flume Kafka requires Java 17 or later.
+The Maven wrapper included in the repository downloads the right version of Maven.
+
+To compile Flume Kafka and run the tests,
+run `./mvnw verify` from the top level directory.
+To install the artifacts in your local Maven repository without running the tests,
+run `./mvnw install -DskipTests`.
+The artifacts are placed in the `target` directory of each module.

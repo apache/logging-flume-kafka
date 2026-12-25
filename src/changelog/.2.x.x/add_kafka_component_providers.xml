@@ -3,5 +3,7 @@
        xmlns="https://logging.apache.org/xml/ns"
        xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
        type="changed">
-  <description format="asciidoc">Register the `kafka` source, sink and channel through the `org.apache.flume.spi` service provider interfaces.</description>
+  <issue id="6" link="https://github.com/apache/logging-flume-kafka/pull/6"/>
+  <issue id="12" link="https://github.com/apache/logging-flume-kafka/pull/12"/>
+  <description format="asciidoc">Register the `kafka` type aliases of the source, sink and channel with `ServiceLoader`</description>
 </entry>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entry xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns="https://logging.apache.org/xml/ns"
+       xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
+       type="updated">
+  <issue id="FLUME-3470" link="https://issues.apache.org/jira/browse/FLUME-3470"/>
+  <issue id="1" link="https://github.com/apache/logging-flume-kafka/pull/1"/>
+  <issue id="4" link="https://github.com/apache/logging-flume-kafka/pull/4"/>
+  <description format="asciidoc">Update Kafka clients to version `4.3.1`, which require Kafka brokers 2.1 or later</description>
+</entry>
