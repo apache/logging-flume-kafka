@@ -21,9 +21,9 @@
 
   <parent>
     <groupId>org.apache.flume</groupId>
-    <artifactId>flume-shared</artifactId>
+    <artifactId>flume-kafka-parent</artifactId>
     <version>${revision}</version>
-    <relativePath>..</relativePath>
+    <relativePath>../..</relativePath>
   </parent>
 
   <artifactId>flume-shared-kafka</artifactId>

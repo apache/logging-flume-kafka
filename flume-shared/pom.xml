@@ -35,4 +35,10 @@
     <module>flume-shared-kafka-test</module>
   </modules>
 
+  <properties>
+    <!-- Only a reactor aggregator: its modules inherit from `flume-kafka-parent`, so it is neither installed nor deployed. -->
+    <maven.install.skip>true</maven.install.skip>
+    <maven.deploy.skip>true</maven.deploy.skip>
+  </properties>
+
 </project>

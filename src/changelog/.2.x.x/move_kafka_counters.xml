@@ -3,5 +3,6 @@
        xmlns="https://logging.apache.org/xml/ns"
        xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
        type="changed">
-  <description format="asciidoc">Move the `org.apache.flume.instrumentation.kafka` package with the Kafka channel, sink and source counters from `flume-core` to `flume-shared-kafka`. The class names do not change.</description>
+  <issue id="16" link="https://github.com/apache/logging-flume-kafka/pull/16"/>
+  <description format="asciidoc">Move the Kafka counters (`org.apache.flume.instrumentation.kafka`) from `flume-core` to `flume-shared-kafka`</description>
 </entry>
