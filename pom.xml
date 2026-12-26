@@ -63,9 +63,9 @@
     <flume-rpc.version>2.0.0</flume-rpc.version>
 
     <!-- Dependency versions -->
-    <dropwizard-metrics.version>4.2.39</dropwizard-metrics.version>
+    <dropwizard-metrics.version>4.2.40</dropwizard-metrics.version>
     <junit-vintage.version>5.13.1</junit-vintage.version>
-    <kafka.version>4.3.1</kafka.version>
+    <kafka.version>4.4.0</kafka.version>
     <scala.version>2.13</scala.version>
     <scala-library.version>2.13.9</scala-library.version>
 
@@ -183,7 +183,7 @@
         <!-- `kafka-clients` and `avro-ipc` require different versions -->
         <groupId>com.github.luben</groupId>
         <artifactId>zstd-jni</artifactId>
-        <version>1.5.7-12</version>
+        <version>1.6.0-2</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
