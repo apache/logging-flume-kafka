@@ -64,7 +64,7 @@
 
     <!-- Dependency versions -->
     <dropwizard-metrics.version>4.2.40</dropwizard-metrics.version>
-    <junit-vintage.version>5.13.1</junit-vintage.version>
+    <junit-vintage.version>5.14.4</junit-vintage.version>
     <kafka.version>4.4.0</kafka.version>
     <scala.version>2.13</scala.version>
     <scala-library.version>2.13.9</scala-library.version>
