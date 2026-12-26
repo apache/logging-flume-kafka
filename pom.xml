@@ -66,8 +66,6 @@
     <dropwizard-metrics.version>4.2.39</dropwizard-metrics.version>
     <junit-vintage.version>5.13.1</junit-vintage.version>
     <kafka.version>4.3.1</kafka.version>
-    <scala.version>2.13</scala.version>
-    <scala-library.version>2.13.9</scala-library.version>
 
     <!-- The version shown on the download page of the website -->
     <site-flume-kafka.version>2.0.0</site-flume-kafka.version>
@@ -111,38 +109,6 @@
 
       <dependency>
         <groupId>org.apache.kafka</groupId>
-        <artifactId>kafka_${scala.version}</artifactId>
-        <version>${kafka.version}</version>
-        <exclusions>
-          <exclusion>
-            <groupId>log4j</groupId>
-            <artifactId>log4j</artifactId>
-          </exclusion>
-          <exclusion>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-log4j12</artifactId>
-          </exclusion>
-        </exclusions>
-      </dependency>
-      <dependency>
-        <groupId>org.apache.kafka</groupId>
-        <artifactId>kafka_${scala.version}</artifactId>
-        <version>${kafka.version}</version>
-        <classifier>test</classifier>
-        <scope>test</scope>
-        <exclusions>
-          <exclusion>
-            <groupId>log4j</groupId>
-            <artifactId>log4j</artifactId>
-          </exclusion>
-          <exclusion>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-log4j12</artifactId>
-          </exclusion>
-        </exclusions>
-      </dependency>
-      <dependency>
-        <groupId>org.apache.kafka</groupId>
         <artifactId>kafka-clients</artifactId>
         <version>${kafka.version}</version>
       </dependency>
@@ -151,11 +117,6 @@
         <artifactId>kafka-test-common-runtime</artifactId>
         <version>${kafka.version}</version>
         <scope>test</scope>
-      </dependency>
-      <dependency>
-        <groupId>org.scala-lang</groupId>
-        <artifactId>scala-library</artifactId>
-        <version>${scala-library.version}</version>
       </dependency>
 
       <dependency>
