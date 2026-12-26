@@ -16,7 +16,6 @@
  */
 package org.apache.flume.sink.kafka;
 
-import static org.apache.flume.shared.kafka.KafkaSSLUtil.SSL_DISABLE_FQDN_CHECK;
 import static org.apache.flume.sink.kafka.KafkaSinkConstants.AVRO_EVENT;
 import static org.apache.flume.sink.kafka.KafkaSinkConstants.BATCH_SIZE;
 import static org.apache.flume.sink.kafka.KafkaSinkConstants.BOOTSTRAP_SERVERS_CONFIG;
@@ -30,10 +29,7 @@ import static org.apache.flume.sink.kafka.KafkaSinkConstants.KEY_HEADER_NAME;
 import static org.apache.flume.sink.kafka.KafkaSinkConstants.TOPIC_CONFIG;
 import static org.apache.flume.sink.kafka.KafkaSinkConstants.TOPIC_OVERRIDE_HEADER;
 import static org.apache.flume.sink.kafka.KafkaSinkConstants.TRANSACTIONAL_ID;
-import static org.apache.kafka.clients.CommonClientConfigs.SECURITY_PROTOCOL_CONFIG;
 import static org.apache.kafka.clients.producer.ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG;
-import static org.apache.kafka.common.config.SslConfigs.SSL_TRUSTSTORE_LOCATION_CONFIG;
-import static org.apache.kafka.common.config.SslConfigs.SSL_TRUSTSTORE_PASSWORD_CONFIG;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -75,7 +71,7 @@ import org.apache.flume.shared.kafka.test.KafkaPartitionTestUtil;
 import org.apache.flume.shared.kafka.test.PartitionOption;
 import org.apache.flume.shared.kafka.test.PartitionTestScenario;
 import org.apache.flume.shared.kafka.test.SkipOnWindows;
-import org.apache.flume.sink.kafka.util.TestUtil;
+import org.apache.flume.shared.kafka.test.TestUtil;
 import org.apache.kafka.clients.admin.TransactionListing;
 import org.apache.kafka.clients.admin.TransactionState;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -805,43 +801,6 @@ public class TestKafkaSink {
             }
         }
         return newTopic;
-    }
-
-    @Test
-    public void testSslTopic() {
-        Sink kafkaSink = new KafkaSink();
-        Context context = prepareDefaultContext();
-        context.put(BOOTSTRAP_SERVERS_CONFIG, testUtil.getKafkaServerSslUrl());
-        context.put(KAFKA_PRODUCER_PREFIX + SECURITY_PROTOCOL_CONFIG, "SSL");
-        context.put(KAFKA_PRODUCER_PREFIX + SSL_TRUSTSTORE_LOCATION_CONFIG, "src/test/resources/truststorefile.jks");
-        context.put(KAFKA_PRODUCER_PREFIX + SSL_TRUSTSTORE_PASSWORD_CONFIG, "password");
-        context.put(KAFKA_PRODUCER_PREFIX + SSL_DISABLE_FQDN_CHECK, "true");
-        Configurables.configure(kafkaSink, context);
-
-        Channel memoryChannel = new MemoryChannel();
-        context = prepareDefaultContext();
-        Configurables.configure(memoryChannel, context);
-        kafkaSink.setChannel(memoryChannel);
-        kafkaSink.start();
-
-        String msg = "default-topic-test";
-        Transaction tx = memoryChannel.getTransaction();
-        tx.begin();
-        Event event = EventBuilder.withBody(msg.getBytes());
-        memoryChannel.put(event);
-        tx.commit();
-        tx.close();
-
-        try {
-            Sink.Status status = kafkaSink.process();
-            if (status == Sink.Status.BACKOFF) {
-                fail("Error Occurred");
-            }
-        } catch (EventDeliveryException ex) {
-            // ignore
-        }
-
-        checkMessageArrived(msg, DEFAULT_TOPIC);
     }
 
     @Test

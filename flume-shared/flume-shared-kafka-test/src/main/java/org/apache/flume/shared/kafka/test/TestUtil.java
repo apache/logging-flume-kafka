@@ -14,13 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.flume.sink.kafka.util;
-
-import static org.apache.kafka.common.config.SslConfigs.SSL_KEYSTORE_LOCATION_CONFIG;
-import static org.apache.kafka.common.config.SslConfigs.SSL_KEYSTORE_PASSWORD_CONFIG;
-import static org.apache.kafka.common.config.SslConfigs.SSL_KEY_PASSWORD_CONFIG;
-import static org.apache.kafka.common.config.SslConfigs.SSL_TRUSTSTORE_LOCATION_CONFIG;
-import static org.apache.kafka.common.config.SslConfigs.SSL_TRUSTSTORE_PASSWORD_CONFIG;
+package org.apache.flume.shared.kafka.test;
 
 import java.io.InputStream;
 import java.time.Duration;
@@ -45,7 +39,7 @@ import org.slf4j.LoggerFactory;
 /**
  * A utility class for starting/stopping Kafka Server.
  */
-public class TestUtil {
+public final class TestUtil {
 
     private static final Logger logger = LoggerFactory.getLogger(TestUtil.class);
     private static final TestUtil instance = new TestUtil();
@@ -53,7 +47,6 @@ public class TestUtil {
     private KafkaLocal kafkaServer;
     private boolean externalServers = true;
     private String kafkaServerUrl;
-    private String kafkaServerSslUrl;
     private Properties clientProps;
     private KafkaConsumer<String, String> consumer;
     private AdminClient adminClient;
@@ -69,14 +62,14 @@ public class TestUtil {
     private void init() {
         try {
             Properties settings = new Properties();
-            InputStream in = Class.class.getResourceAsStream("/testutil.properties");
-            if (in != null) {
-                settings.load(in);
+            try (InputStream in = TestUtil.class.getResourceAsStream("/testutil.properties")) {
+                if (in != null) {
+                    settings.load(in);
+                }
             }
             externalServers = "true".equalsIgnoreCase(settings.getProperty("external-servers"));
             if (externalServers) {
                 kafkaServerUrl = settings.getProperty("kafka-server-url");
-                kafkaServerSslUrl = settings.getProperty("kafka-server-ssl-url", kafkaServerUrl);
                 clientProps = createClientProperties();
             }
         } catch (Exception e) {
@@ -86,19 +79,11 @@ public class TestUtil {
     }
 
     private boolean startEmbeddedKafkaServer() {
-        Properties kafkaProperties = new Properties();
-
         logger.info("Starting kafka server.");
         try {
-            kafkaProperties.put(SSL_TRUSTSTORE_LOCATION_CONFIG, "src/test/resources/truststorefile.jks");
-            kafkaProperties.put(SSL_TRUSTSTORE_PASSWORD_CONFIG, "password");
-            kafkaProperties.put(SSL_KEYSTORE_LOCATION_CONFIG, "src/test/resources/keystorefile.jks");
-            kafkaProperties.put(SSL_KEYSTORE_PASSWORD_CONFIG, "password");
-            kafkaProperties.put(SSL_KEY_PASSWORD_CONFIG, "password");
-            kafkaServer = new KafkaLocal(kafkaProperties);
+            kafkaServer = new KafkaLocal(null);
             kafkaServer.start();
             kafkaServerUrl = kafkaServer.getBootstrapServers();
-            kafkaServerSslUrl = kafkaServer.getBootstrapSslServers();
             clientProps = createClientProperties();
             logger.info("Kafka Server is successfully started on {}", kafkaServerUrl);
             return true;
@@ -203,10 +188,6 @@ public class TestUtil {
 
     public String getKafkaServerUrl() {
         return kafkaServerUrl;
-    }
-
-    public String getKafkaServerSslUrl() {
-        return kafkaServerSslUrl;
     }
 
     public Collection<TransactionListing> getTransactionState() {

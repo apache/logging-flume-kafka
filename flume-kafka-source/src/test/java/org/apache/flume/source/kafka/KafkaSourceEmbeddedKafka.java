@@ -16,15 +16,8 @@
  */
 package org.apache.flume.source.kafka;
 
-import static org.apache.kafka.common.config.SslConfigs.SSL_KEYSTORE_LOCATION_CONFIG;
-import static org.apache.kafka.common.config.SslConfigs.SSL_KEYSTORE_PASSWORD_CONFIG;
-import static org.apache.kafka.common.config.SslConfigs.SSL_KEY_PASSWORD_CONFIG;
-import static org.apache.kafka.common.config.SslConfigs.SSL_TRUSTSTORE_LOCATION_CONFIG;
-import static org.apache.kafka.common.config.SslConfigs.SSL_TRUSTSTORE_PASSWORD_CONFIG;
-
 import java.io.File;
 import java.io.IOException;
-import java.net.InetAddress;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +25,6 @@ import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
-import kafka.server.BrokerServer;
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.CreateTopicsResult;
 import org.apache.kafka.clients.admin.NewTopic;
@@ -51,14 +43,9 @@ public class KafkaSourceEmbeddedKafka {
 
     private static final String CONTROLLER_LISTENER_NAME = "CONTROLLER";
     private static final String PLAINTEXT_LISTENER_NAME = "PLAINTEXT";
-    private static final String SSL_LISTENER_NAME = "SSL";
-
-    public static final String HOST = InetAddress.getLoopbackAddress().getCanonicalHostName();
 
     private final KafkaClusterTestKit cluster;
     private final String bootstrapServers;
-    private final String bootstrapSslServers;
-    private final String bootstrapSslIpPortServers;
     private AdminClient adminClient;
     private KafkaProducer<String, byte[]> producer;
 
@@ -79,26 +66,17 @@ public class KafkaSourceEmbeddedKafka {
             KafkaClusterTestKit.Builder builder = new KafkaClusterTestKit.Builder(nodes)
                     .setConfigProp(
                             "listeners",
-                            PLAINTEXT_LISTENER_NAME + "://localhost:0,"
-                                    + SSL_LISTENER_NAME + "://localhost:0,"
-                                    + CONTROLLER_LISTENER_NAME + "://localhost:0")
+                            PLAINTEXT_LISTENER_NAME + "://localhost:0," + CONTROLLER_LISTENER_NAME + "://localhost:0")
                     .setConfigProp(
                             "listener.security.protocol.map",
-                            PLAINTEXT_LISTENER_NAME + ":PLAINTEXT,"
-                                    + SSL_LISTENER_NAME + ":SSL,"
-                                    + CONTROLLER_LISTENER_NAME + ":PLAINTEXT")
+                            PLAINTEXT_LISTENER_NAME + ":PLAINTEXT," + CONTROLLER_LISTENER_NAME + ":PLAINTEXT")
                     .setConfigProp("inter.broker.listener.name", PLAINTEXT_LISTENER_NAME)
                     .setConfigProp("controller.listener.names", CONTROLLER_LISTENER_NAME)
                     .setConfigProp("offsets.topic.replication.factor", "1")
                     .setConfigProp("transaction.state.log.replication.factor", "1")
                     .setConfigProp("transaction.state.log.min.isr", "1")
                     .setConfigProp("transaction.state.log.num.partitions", "1")
-                    .setConfigProp("auto.create.topics.enable", "false")
-                    .setConfigProp(SSL_TRUSTSTORE_LOCATION_CONFIG, "src/test/resources/truststorefile.jks")
-                    .setConfigProp(SSL_TRUSTSTORE_PASSWORD_CONFIG, "password")
-                    .setConfigProp(SSL_KEYSTORE_LOCATION_CONFIG, "src/test/resources/keystorefile.jks")
-                    .setConfigProp(SSL_KEYSTORE_PASSWORD_CONFIG, "password")
-                    .setConfigProp(SSL_KEY_PASSWORD_CONFIG, "password");
+                    .setConfigProp("auto.create.topics.enable", "false");
             if (properties != null) {
                 for (Map.Entry<Object, Object> entry : properties.entrySet()) {
                     builder.setConfigProp(String.valueOf(entry.getKey()), entry.getValue());
@@ -109,9 +87,6 @@ public class KafkaSourceEmbeddedKafka {
             cluster.startup();
             cluster.waitForReadyBrokers();
             bootstrapServers = cluster.bootstrapServers();
-            int sslPort = getBoundPort(SSL_LISTENER_NAME);
-            bootstrapSslServers = HOST + ":" + sslPort;
-            bootstrapSslIpPortServers = "127.0.0.1:" + sslPort;
             initProducer();
         } catch (Exception e) {
             throw new RuntimeException("Unable to start embedded Kafka cluster", e);
@@ -139,14 +114,6 @@ public class KafkaSourceEmbeddedKafka {
 
     public String getBootstrapServers() {
         return bootstrapServers;
-    }
-
-    public String getBootstrapSslServers() {
-        return bootstrapSslServers;
-    }
-
-    public String getBootstrapSslIpPortServers() {
-        return bootstrapSslIpPortServers;
     }
 
     private void initProducer() {
@@ -223,10 +190,5 @@ public class KafkaSourceEmbeddedKafka {
 
     public void deleteTopics(List<String> topic) {
         getAdminClient().deleteTopics(topic);
-    }
-
-    private int getBoundPort(String listenerName) {
-        BrokerServer broker = cluster.brokers().values().iterator().next();
-        return broker.boundPort(ListenerName.normalised(listenerName));
     }
 }

@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.flume.sink.kafka.util;
+package org.apache.flume.shared.kafka.test;
 
 import java.io.File;
 import java.util.Map;
@@ -26,15 +26,21 @@ import org.apache.kafka.common.security.auth.SecurityProtocol;
 import org.apache.kafka.common.test.KafkaClusterTestKit;
 import org.apache.kafka.common.test.TestKitNodes;
 
-public class KafkaLocal {
+public final class KafkaLocal {
 
     private static final String CONTROLLER_LISTENER_NAME = "CONTROLLER";
     private static final String PLAINTEXT_LISTENER_NAME = "PLAINTEXT";
-    private static final String SSL_LISTENER_NAME = "SSL";
+
+    /** The default {@code listeners} of the broker. */
+    static final String LISTENERS =
+            PLAINTEXT_LISTENER_NAME + "://localhost:0," + CONTROLLER_LISTENER_NAME + "://localhost:0";
+
+    /** The default {@code listener.security.protocol.map} of the broker. */
+    static final String SECURITY_PROTOCOL_MAP =
+            PLAINTEXT_LISTENER_NAME + ":PLAINTEXT," + CONTROLLER_LISTENER_NAME + ":PLAINTEXT";
 
     private final KafkaClusterTestKit kafka;
     private String bootstrapServers;
-    private String bootstrapSslServers;
 
     public KafkaLocal(Properties kafkaProperties) throws Exception {
         File baseDirectory = new File("target/kafka-sink-cluster-" + UUID.randomUUID()).getAbsoluteFile();
@@ -50,16 +56,8 @@ public class KafkaLocal {
                 .build();
 
         KafkaClusterTestKit.Builder builder = new KafkaClusterTestKit.Builder(nodes)
-                .setConfigProp(
-                        "listeners",
-                        PLAINTEXT_LISTENER_NAME + "://localhost:0,"
-                                + SSL_LISTENER_NAME + "://localhost:0,"
-                                + CONTROLLER_LISTENER_NAME + "://localhost:0")
-                .setConfigProp(
-                        "listener.security.protocol.map",
-                        PLAINTEXT_LISTENER_NAME + ":PLAINTEXT,"
-                                + SSL_LISTENER_NAME + ":SSL,"
-                                + CONTROLLER_LISTENER_NAME + ":PLAINTEXT")
+                .setConfigProp("listeners", LISTENERS)
+                .setConfigProp("listener.security.protocol.map", SECURITY_PROTOCOL_MAP)
                 .setConfigProp("inter.broker.listener.name", PLAINTEXT_LISTENER_NAME)
                 .setConfigProp("controller.listener.names", CONTROLLER_LISTENER_NAME)
                 .setConfigProp("offsets.topic.replication.factor", "1")
@@ -80,7 +78,6 @@ public class KafkaLocal {
         kafka.startup();
         kafka.waitForReadyBrokers();
         bootstrapServers = kafka.bootstrapServers();
-        bootstrapSslServers = "localhost:" + getBoundPort(SSL_LISTENER_NAME);
     }
 
     public void stop() {
@@ -95,11 +92,7 @@ public class KafkaLocal {
         return bootstrapServers;
     }
 
-    public String getBootstrapSslServers() {
-        return bootstrapSslServers;
-    }
-
-    private int getBoundPort(String listenerName) {
+    int getBoundPort(String listenerName) {
         BrokerServer broker = kafka.brokers().values().iterator().next();
         return broker.boundPort(ListenerName.normalised(listenerName));
     }

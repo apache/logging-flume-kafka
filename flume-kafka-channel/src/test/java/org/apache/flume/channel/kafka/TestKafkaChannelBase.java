@@ -43,7 +43,7 @@ import org.apache.flume.conf.Configurables;
 import org.apache.flume.event.Event;
 import org.apache.flume.event.EventBuilder;
 import org.apache.flume.shared.kafka.test.SkipOnWindows;
-import org.apache.flume.sink.kafka.util.TestUtil;
+import org.apache.flume.shared.kafka.test.TestUtil;
 import org.junit.AfterClass;
 import org.junit.Assert;
 import org.junit.Before;

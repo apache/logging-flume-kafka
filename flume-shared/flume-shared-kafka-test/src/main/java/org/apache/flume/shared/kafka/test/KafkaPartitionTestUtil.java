@@ -16,6 +16,7 @@
  */
 package org.apache.flume.shared.kafka.test;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -183,7 +184,7 @@ public class KafkaPartitionTestUtil {
             }
 
             // Build the event
-            Event event = EventBuilder.withBody(String.valueOf(i).getBytes(), headers);
+            Event event = EventBuilder.withBody(String.valueOf(i).getBytes(StandardCharsets.UTF_8), headers);
 
             if (scenario != PartitionTestScenario.NO_PARTITION_HEADERS) {
                 // Save into partitionMap
