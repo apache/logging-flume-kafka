@@ -17,7 +17,7 @@
 * text=auto eol=lf
 # PS1 files are Windows specific
 *.ps1 eol=crlf
-# Maven Wrapper cmd script
-/mvnw.cmd eol=crlf
+# Maven Wrapper cmd script: Dependabot commits it with CRLF line endings, so Git must not convert it
+/mvnw.cmd binary
 # Maven Wrapper need LF line endings
 /.mvn/wrapper/maven-wrapper.properties eol=lf
