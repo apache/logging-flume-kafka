@@ -32,7 +32,6 @@ import org.apache.kafka.clients.admin.TransactionListing;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
-import org.apache.kafka.common.config.SslConfigs;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,7 +47,6 @@ public final class TestUtil {
     private KafkaLocal kafkaServer;
     private boolean externalServers = true;
     private String kafkaServerUrl;
-    private String kafkaServerSslUrl;
     private Properties clientProps;
     private KafkaConsumer<String, String> consumer;
     private AdminClient adminClient;
@@ -72,7 +70,6 @@ public final class TestUtil {
             externalServers = "true".equalsIgnoreCase(settings.getProperty("external-servers"));
             if (externalServers) {
                 kafkaServerUrl = settings.getProperty("kafka-server-url");
-                kafkaServerSslUrl = settings.getProperty("kafka-server-ssl-url", kafkaServerUrl);
                 clientProps = createClientProperties();
             }
         } catch (Exception e) {
@@ -82,19 +79,11 @@ public final class TestUtil {
     }
 
     private boolean startEmbeddedKafkaServer() {
-        Properties kafkaProperties = new Properties();
-
         logger.info("Starting kafka server.");
         try {
-            kafkaProperties.put(SslConfigs.SSL_TRUSTSTORE_LOCATION_CONFIG, "src/test/resources/truststorefile.jks");
-            kafkaProperties.put(SslConfigs.SSL_TRUSTSTORE_PASSWORD_CONFIG, "password");
-            kafkaProperties.put(SslConfigs.SSL_KEYSTORE_LOCATION_CONFIG, "src/test/resources/keystorefile.jks");
-            kafkaProperties.put(SslConfigs.SSL_KEYSTORE_PASSWORD_CONFIG, "password");
-            kafkaProperties.put(SslConfigs.SSL_KEY_PASSWORD_CONFIG, "password");
-            kafkaServer = new KafkaLocal(kafkaProperties);
+            kafkaServer = new KafkaLocal(null);
             kafkaServer.start();
             kafkaServerUrl = kafkaServer.getBootstrapServers();
-            kafkaServerSslUrl = kafkaServer.getBootstrapSslServers();
             clientProps = createClientProperties();
             logger.info("Kafka Server is successfully started on {}", kafkaServerUrl);
             return true;
@@ -199,10 +188,6 @@ public final class TestUtil {
 
     public String getKafkaServerUrl() {
         return kafkaServerUrl;
-    }
-
-    public String getKafkaServerSslUrl() {
-        return kafkaServerSslUrl;
     }
 
     public Collection<TransactionListing> getTransactionState() {
