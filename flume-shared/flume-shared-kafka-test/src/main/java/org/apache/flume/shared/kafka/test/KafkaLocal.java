@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.flume.sink.kafka.util;
+package org.apache.flume.shared.kafka.test;
 
 import java.io.File;
 import java.util.Map;
@@ -26,7 +26,7 @@ import org.apache.kafka.common.security.auth.SecurityProtocol;
 import org.apache.kafka.common.test.KafkaClusterTestKit;
 import org.apache.kafka.common.test.TestKitNodes;
 
-public class KafkaLocal {
+public final class KafkaLocal {
 
     private static final String CONTROLLER_LISTENER_NAME = "CONTROLLER";
     private static final String PLAINTEXT_LISTENER_NAME = "PLAINTEXT";
