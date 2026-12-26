@@ -54,6 +54,11 @@ updates:
       # No group matches major updates, so each one gets a separate PR.
       maven-minor-updates:
         update-types: [ "minor", "patch" ]
+    ignore:
+      # `kafka-test-common-runtime` depends on JUnit 5: the JUnit Vintage engine must use the same major version.
+      # Remove once Kafka upgrades to JUnit 6.
+      - dependency-name: "org.junit.*:*"
+        update-types: [ "version-update:semver-major" ]
     target-branch: "main"
     registries:
       - maven-central
