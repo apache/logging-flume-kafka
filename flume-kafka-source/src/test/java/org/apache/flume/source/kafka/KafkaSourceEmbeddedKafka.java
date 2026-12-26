@@ -18,12 +18,14 @@ package org.apache.flume.source.kafka;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.CreateTopicsResult;
@@ -31,6 +33,7 @@ import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.clients.producer.RecordMetadata;
 import org.apache.kafka.common.header.Headers;
 import org.apache.kafka.common.network.ListenerName;
 import org.apache.kafka.common.security.auth.SecurityProtocol;
@@ -136,6 +139,26 @@ public class KafkaSourceEmbeddedKafka {
             throw new RuntimeException("Interrupted while producing message", e);
         } catch (ExecutionException e) {
             throw new RuntimeException("Error producing message", e);
+        }
+    }
+
+    /**
+     * Sends all the records, before waiting for the replies of the broker.
+     */
+    public void produceAll(String topic, String k, List<String> values) {
+        List<Future<RecordMetadata>> replies = new ArrayList<>(values.size());
+        for (String value : values) {
+            replies.add(producer.send(new ProducerRecord<>(topic, k, value.getBytes())));
+        }
+        try {
+            for (Future<RecordMetadata> reply : replies) {
+                reply.get();
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Interrupted while producing messages", e);
+        } catch (ExecutionException e) {
+            throw new RuntimeException("Error producing messages", e);
         }
     }
 

@@ -639,6 +639,8 @@ public class TestKafkaSink {
     private void doPartitionErrors(PartitionOption option, Sink kafkaSink) throws Exception {
         Context context = prepareDefaultContext();
         context.put(KafkaSinkConstants.PARTITION_HEADER_NAME, "partition-header");
+        // The producer waits this long for a partition that does not exist
+        context.put(KAFKA_PRODUCER_PREFIX + "max.block.ms", "5000");
 
         Configurables.configure(kafkaSink, context);
         Channel memoryChannel = new MemoryChannel();

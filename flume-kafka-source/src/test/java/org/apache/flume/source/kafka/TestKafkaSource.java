@@ -362,9 +362,11 @@ public class TestKafkaSource {
 
         Thread.sleep(500L);
 
+        List<String> values = new ArrayList<>();
         for (int i = 1; i < 5000; i++) {
-            kafkaServer.produce(topic0, "", "hello, world " + i);
+            values.add("hello, world " + i);
         }
+        kafkaServer.produceAll(topic0, "", values);
         Thread.sleep(500L);
 
         long error = 50;
@@ -403,7 +405,7 @@ public class TestKafkaSource {
     public void testNonCommit() throws EventDeliveryException, InterruptedException {
         context.put(TOPICS, topic0);
         context.put(BATCH_SIZE, "1");
-        context.put(BATCH_DURATION_MS, "30000");
+        context.put(BATCH_DURATION_MS, "2000");
         kafkaSource.configure(context);
         startKafkaSource();
         Thread.sleep(500L);
@@ -427,7 +429,7 @@ public class TestKafkaSource {
     public void testTwoBatches() throws InterruptedException, EventDeliveryException {
         context.put(TOPICS, topic0);
         context.put(BATCH_SIZE, "1");
-        context.put(BATCH_DURATION_MS, "30000");
+        context.put(BATCH_DURATION_MS, "2000");
         kafkaSource.configure(context);
         startKafkaSource();
         Thread.sleep(500L);
@@ -449,7 +451,7 @@ public class TestKafkaSource {
     public void testTwoBatchesWithAutocommit() throws InterruptedException, EventDeliveryException {
         context.put(TOPICS, topic0);
         context.put(BATCH_SIZE, "1");
-        context.put(BATCH_DURATION_MS, "30000");
+        context.put(BATCH_DURATION_MS, "2000");
         context.put(KAFKA_CONSUMER_PREFIX + "enable.auto.commit", "true");
         kafkaSource.configure(context);
         startKafkaSource();
