@@ -49,7 +49,7 @@
 
   <properties>
 
-    <revision>2.0.0-SNAPSHOT</revision>
+    <revision>2.0.0</revision>
 
     <!-- These artifacts were released in 1.x under different coordinates -->
     <bnd.baseline.fail.on.missing>false</bnd.baseline.fail.on.missing>
