@@ -168,6 +168,9 @@
 <p>Remove the migration of offsets from ZooKeeper and the properties deprecated in Flume 1.x, e.g. <code>zookeeperConnect</code>, <code>brokerList</code>, <code>requiredAcks</code> and <code>groupId</code>: use the <code>kafka.</code> properties instead (<a href="https://issues.apache.org/jira/browse/FLUME-2985">FLUME-2985</a>, <a href="https://issues.apache.org/jira/browse/FLUME-3443">FLUME-3443</a>, <a href="https://github.com/apache/logging-flume/pull/389">389</a>)</p>
 </li>
 <li>
+<p>Remove the unused dependency of the Kafka source and sink on <code>io.dropwizard.metrics:metrics-core</code> (<a href="https://github.com/apache/logging-flume-kafka/pull/34">34</a>)</p>
+</li>
+<li>
 <p>Remove the unused dependency of the Kafka source on the Scala library (<a href="https://github.com/apache/logging-flume-kafka/pull/27">27</a>)</p>
 </li>
 </ul>
@@ -179,9 +182,6 @@
 <ul>
 <li>
 <p>Update <code>com.github.luben:zstd-jni</code> to version <code>1.6.0-2</code> (<a href="https://github.com/apache/logging-flume-kafka/pull/23">23</a>)</p>
-</li>
-<li>
-<p>Update <code>io.dropwizard.metrics:metrics-core</code> to version <code>4.2.40</code> (<a href="https://github.com/apache/logging-flume-kafka/pull/23">23</a>)</p>
 </li>
 <li>
 <p>Update Kafka clients to version <code>4.3.1</code>, which require Kafka brokers 2.1 or later (<a href="https://issues.apache.org/jira/browse/FLUME-3470">FLUME-3470</a>, <a href="https://github.com/apache/logging-flume-kafka/pull/1">1</a>, <a href="https://github.com/apache/logging-flume-kafka/pull/4">4</a>)</p>
@@ -197,6 +197,9 @@
 </li>
 <li>
 <p>Update <code>org.apache.maven:apache-maven</code> to version <code>3.10.3</code> (<a href="https://github.com/apache/logging-flume-kafka/pull/23">23</a>)</p>
+</li>
+<li>
+<p>Update <code>org.junit.vintage:junit-vintage-engine</code> to version <code>5.14.5</code> (<a href="https://github.com/apache/logging-flume-kafka/pull/32">32</a>)</p>
 </li>
 </ul>
 </div>
