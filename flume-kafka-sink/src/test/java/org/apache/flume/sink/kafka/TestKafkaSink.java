@@ -75,7 +75,7 @@ import org.apache.flume.shared.kafka.test.KafkaPartitionTestUtil;
 import org.apache.flume.shared.kafka.test.PartitionOption;
 import org.apache.flume.shared.kafka.test.PartitionTestScenario;
 import org.apache.flume.shared.kafka.test.SkipOnWindows;
-import org.apache.flume.sink.kafka.util.TestUtil;
+import org.apache.flume.shared.kafka.test.TestUtil;
 import org.apache.kafka.clients.admin.TransactionListing;
 import org.apache.kafka.clients.admin.TransactionState;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
