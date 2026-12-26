@@ -116,23 +116,36 @@
 <h2 id="release-notes-2-x-x"><a class="anchor" href="#release-notes-2-x-x"></a>2.x.x</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>This is the first release of Apache Flume Kafka as a standalone project, which provides the Kafka Source, Sink and Channel for Apache Flume.</p>
+<p>This is the first release of Apache Flume Kafka, which contains the Kafka source (<code>flume-kafka-source</code>), sink (<code>flume-kafka-sink</code>) and channel (<code>flume-kafka-channel</code>), moved out of the main Flume repository in Flume 2.0.0.</p>
+</div>
+<div class="paragraph">
+<p>It requires Flume 2.0.0 or later.</p>
+</div>
+<div class="sect2">
+<h3 id="release-notes-2-x-x-added"><a class="anchor" href="#release-notes-2-x-x-added"></a>Added</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Add the Kafka source, sink and channel, moved out of the main Flume repository and published as <code>org.apache.flume:flume-kafka-source</code>, <code>org.apache.flume:flume-kafka-sink</code> and <code>org.apache.flume:flume-kafka-channel</code>, which depend on <code>flume-sdk</code> and <code>flume-core</code> (<a href="https://issues.apache.org/jira/browse/FLUME-3457">FLUME-3457</a>, <a href="https://github.com/apache/logging-flume-kafka/pull/6">6</a>)</p>
+</li>
+<li>
+<p>Support Kafka transactions in the Kafka sink and channel, which are enabled by the <code>kafka.producer.transactional.id</code> property (<a href="https://github.com/apache/logging-flume-kafka/pull/13">13</a>)</p>
+</li>
+</ul>
+</div>
 </div>
 <div class="sect2">
 <h3 id="release-notes-2-x-x-changed"><a class="anchor" href="#release-notes-2-x-x-changed"></a>Changed</h3>
 <div class="ulist">
 <ul>
 <li>
-<p>Register the <code>kafka</code> source, sink and channel through the <code>org.apache.flume.spi</code> service provider interfaces.</p>
+<p>Register the <code>kafka</code> type aliases of the source, sink and channel with <code>ServiceLoader</code> (<a href="https://github.com/apache/logging-flume-kafka/pull/6">6</a>, <a href="https://github.com/apache/logging-flume-kafka/pull/12">12</a>)</p>
 </li>
 <li>
-<p>Move the event headers used by the Kafka components under the <code>flume.kafka.</code> prefix: the topic and key headers default to <code>flume.kafka.topic</code> and <code>flume.kafka.key</code>, and the Kafka source stores the partition and offset of a message in <code>flume.kafka.partition</code> and <code>flume.kafka.offset</code>. The name of the key header can be set with the new <code>keyHeader</code> property of the Kafka source, sink and channel. Set <code>topicHeader</code> to <code>topic</code> and <code>keyHeader</code> to <code>key</code> to keep the previous names. (<a href="https://github.com/apache/logging-flume-kafka/pull/15">15</a>)</p>
+<p>Move the event headers used by the Kafka components under the <code>flume.kafka.</code> prefix and add the <code>keyHeader</code> property. Set <code>topicHeader</code> to <code>topic</code> and <code>keyHeader</code> to <code>key</code> to keep the previous names of the topic and key headers (<a href="https://github.com/apache/logging-flume-kafka/pull/15">15</a>)</p>
 </li>
 <li>
-<p>Move the <code>org.apache.flume.instrumentation.kafka</code> package with the Kafka channel, sink and source counters from <code>flume-core</code> to <code>flume-shared-kafka</code>. The class names do not change.</p>
-</li>
-<li>
-<p>Depend on the merged Flume core artifacts <code>flume-sdk</code> and <code>flume-core</code>, and on <code>flume-avro-client</code> instead of <code>flume-rpc-avro</code>.</p>
+<p>Move the Kafka counters (<code>org.apache.flume.instrumentation.kafka</code>) from <code>flume-core</code> to <code>flume-shared-kafka</code> (<a href="https://github.com/apache/logging-flume-kafka/pull/16">16</a>)</p>
 </li>
 </ul>
 </div>
@@ -142,13 +155,27 @@
 <div class="ulist">
 <ul>
 <li>
-<p>Trust <code>AvroFlumeEvent</code> in Avro&#8217;s class allow-list so the Kafka channel and the Kafka source can read Flume events with Avro 1.12.2 and later.</p>
+<p>Fix the Kafka channel delivering events twice when its consumer group is rebalanced. A take batch now ends when the records of a single poll are used up (<a href="https://github.com/apache/logging-flume-kafka/issues/2">2</a>, <a href="https://github.com/apache/logging-flume-kafka/pull/13">13</a>)</p>
 </li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="release-notes-2-x-x-removed"><a class="anchor" href="#release-notes-2-x-x-removed"></a>Removed</h3>
+<div class="ulist">
+<ul>
 <li>
-<p>Force <code>isolation.level=read_committed</code> on the Kafka channel&#8217;s consumer when <code>transactionalId</code> is set, so events from aborted and retried put transactions are not delivered twice. (<a href="https://github.com/apache/logging-flume-kafka/issues/2">2</a>)</p>
+<p>Remove the migration of offsets from ZooKeeper and the properties deprecated in Flume 1.x, e.g. <code>zookeeperConnect</code>, <code>brokerList</code>, <code>requiredAcks</code> and <code>groupId</code>: use the <code>kafka.</code> properties instead (<a href="https://issues.apache.org/jira/browse/FLUME-2985">FLUME-2985</a>, <a href="https://issues.apache.org/jira/browse/FLUME-3443">FLUME-3443</a>, <a href="https://github.com/apache/logging-flume/pull/389">389</a>)</p>
 </li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="release-notes-2-x-x-updated"><a class="anchor" href="#release-notes-2-x-x-updated"></a>Updated</h3>
+<div class="ulist">
+<ul>
 <li>
-<p>Stop the Kafka channel from polling while a take transaction holds uncommitted offsets, so a consumer group rebalance no longer hands in-flight events to another consumer that delivers them again. A take batch now ends when the records of a single poll are used up. (<a href="https://github.com/apache/logging-flume-kafka/issues/2">2</a>)</p>
+<p>Update Kafka clients to version <code>4.3.1</code>, which require Kafka brokers 2.1 or later (<a href="https://issues.apache.org/jira/browse/FLUME-3470">FLUME-3470</a>, <a href="https://github.com/apache/logging-flume-kafka/pull/1">1</a>, <a href="https://github.com/apache/logging-flume-kafka/pull/4">4</a>)</p>
 </li>
 </ul>
 </div>

@@ -118,7 +118,7 @@
 <div class="paragraph">
 <p>Kafka Source is an Apache Kafka consumer that reads messages from Kafka topics.
 If you have multiple Kafka sources running, you can configure them with the same Consumer Group
-so each will read a unique set of partitions for the topics. This currently supports Kafka server releases 0.10.1.0 or higher. Testing was done up to 2.0.1 that was the highest avilable version at the time of the release.</p>
+so each will read a unique set of partitions for the topics. It uses the Kafka 4.3.1 client library, which requires Kafka brokers 2.1 or later.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -158,7 +158,8 @@ indicates that they are part of the same consumer group</p></td>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>kafka.topics</strong></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">&#8201;&#8212;&#8201;</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Comma-separated list of topics the Kafka consumer will read messages from.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Comma-separated list of topics the Kafka consumer will read messages from.
+Either this property or <code>kafka.topics.regex</code> is required.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>kafka.topics.regex</strong></p></td>
@@ -220,11 +221,6 @@ topic in a loop.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Defines the name of the header in which to store the key of the message, if the message has one.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">timestampHeader</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">&#8201;&#8212;&#8201;</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">If present the Kafka message timestamp value will be copied into the specified Flume header name.</p></td>
-</tr>
-<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">header.NAME</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">&#8201;&#8212;&#8201;</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Used to identify which headers from the Kafka message should be added as a FLume header. The value
@@ -260,59 +256,73 @@ For example: <code>kafka.consumer.auto.offset.reset</code></p></td>
 </td>
 <td class="content">
 <div class="paragraph">
-<p>The Kafka Source overrides two Kafka consumer parameters:
-auto.commit.enable is set to "false" by the source and every batch is committed. Kafka source guarantees at least once
+<p>The Kafka Source overrides a Kafka consumer parameter:
+<code>enable.auto.commit</code> is set to <code>false</code> by the source and every batch is committed. Kafka source guarantees at least once
 strategy of messages retrieval. The duplicates can be present when the source starts.
-The Kafka Source also provides defaults for the key.deserializer(org.apache.kafka.common.serialization.StringSerializer)
-and value.deserializer(org.apache.kafka.common.serialization.ByteArraySerializer). Modification of these parameters is not recommended.</p>
+The Kafka Source also provides defaults for the <code>key.deserializer</code> (<code>org.apache.kafka.common.serialization.StringDeserializer</code>)
+and <code>value.deserializer</code> (<code>org.apache.kafka.common.serialization.ByteArrayDeserializer</code>). Modification of these parameters is not recommended.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The Kafka Source also adds these headers to each event, unless the event already has them:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>timestamp</code>: the timestamp of the Kafka message,</p>
+</li>
+<li>
+<p><code>flume.kafka.partition</code>: the partition the message was read from,</p>
+</li>
+<li>
+<p><code>flume.kafka.offset</code>: the offset of the message.</p>
+</li>
+</ul>
 </div>
 </td>
 </tr>
 </table>
 </div>
 <div class="paragraph">
-<p>Deprecated Properties</p>
+<p>The following properties were deprecated in Flume 1.x and are no longer supported. They are ignored if present:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
+<col style="width: 50%;">
+<col style="width: 50%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Property Name</th>
-<th class="tableblock halign-left valign-top">Default</th>
-<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Removed property</th>
+<th class="tableblock halign-left valign-top">Replacement</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">topic</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">&#8201;&#8212;&#8201;</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Use kafka.topics</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>topic</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kafka.topics</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">groupId</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">flume</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Use kafka.consumer.group.id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>groupId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kafka.consumer.group.id</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">zookeeperConnect</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">&#8201;&#8212;&#8201;</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Is no longer supported by Kafka consumer client since 0.9.x. Use kafka.bootstrap.servers
-to establish connection with Kafka cluster</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>zookeeperConnect</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kafka.bootstrap.servers</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">migrateZookeeperOffsets</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">When no Kafka stored offset is found, look up the offsets in Zookeeper and commit them to Kafka.
-This should be true to support seamless Kafka client migration from older versions of Flume.
-Once migrated this can be set to false, though that should generally not be required.
-If no Zookeeper offset is found, the Kafka configuration kafka.consumer.auto.offset.reset
-defines how offsets are handled.
-Check <a href="https://kafka.apache.org/documentation.html#consumerconfigs">Kafka documentation</a>
-for details</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>migrateZookeeperOffsets</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">None. Offsets are no longer migrated from ZooKeeper: run Flume 1.x with this option once, before upgrading</p></td>
 </tr>
 </tbody>
 </table>
@@ -471,7 +481,7 @@ tier1.sources.source1.kafka.topics.regex = ^topic[0-9]$
 </div>
 <div class="paragraph">
 <p>Secure authentication as well as data encryption is supported on the communication channel between Flume and Kafka.
-For secure authentication SASL/GSSAPI (Kerberos V5) or SSL (even though the parameter is named SSL, the actual protocol is a TLS implementation) can be used from Kafka version 0.9.0.</p>
+For secure authentication SASL/GSSAPI (Kerberos V5) or SSL (even though the parameter is named SSL, the actual protocol is a TLS implementation) can be used.</p>
 </div>
 <div class="paragraph">
 <p>As of now data encryption is solely provided by SSL/TLS.</p>
@@ -614,9 +624,22 @@ a1.sources.source1.kafka.consumer.ssl.truststore.password=&lt;password to access
 For more details about the global SSL setup, see the <a href="/flume/2.x/FlumeUserGuide.html#ssltls-support">SSL/TLS support</a> section.</p>
 </div>
 <div class="paragraph">
-<p>Note: By default the property <code>ssl.endpoint.identification.algorithm</code>
-is not defined, so hostname verification is not performed.
-In order to enable hostname verification, set the following properties</p>
+<p>Hostname verification is enabled by default: clients verify the server&#8217;s fully qualified domain name (FQDN)
+against one of the following two fields:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Common Name (CN) <a href="https://tools.ietf.org/html/rfc6125#section-2.3" class="bare">https://tools.ietf.org/html/rfc6125#section-2.3</a></p>
+</li>
+<li>
+<p>Subject Alternative Name (SAN) <a href="https://tools.ietf.org/html/rfc5280#section-4.2.1.6" class="bare">https://tools.ietf.org/html/rfc5280#section-4.2.1.6</a></p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>To disable hostname verification, for example in a test environment, set the following properties.
+Without this verification, connections are open to man-in-the-middle attacks.</p>
 </div>
 <div id="_tabs_4" class="openblock tabs is-sync is-loading">
 <div class="content">
@@ -636,7 +659,7 @@ In order to enable hostname verification, set the following properties</p>
 <div id="_tabs_4_properties--panel" class="tabpanel" aria-labelledby="_tabs_4_properties">
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">a1.sources.source1.kafka.consumer.ssl.endpoint.identification.algorithm=HTTPS</code></pre>
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">a1.sources.source1.kafka.consumer.ssl.disableTLSHostnameVerification = true</code></pre>
 </div>
 </div>
 </div>
@@ -649,9 +672,7 @@ In order to enable hostname verification, set the following properties</p>
       kafka:
         consumer:
           ssl:
-            endpoint:
-              identification:
-                algorithm: HTTPS</code></pre>
+            disableTLSHostnameVerification: true</code></pre>
 </div>
 </div>
 </div>
@@ -664,11 +685,7 @@ In order to enable hostname verification, set the following properties</p>
       "kafka": {
         "consumer": {
           "ssl": {
-            "endpoint": {
-              "identification": {
-                "algorithm": "HTTPS"
-              }
-            }
+            "disableTLSHostnameVerification": true
           }
         }
       }
@@ -679,20 +696,6 @@ In order to enable hostname verification, set the following properties</p>
 </div>
 </div>
 </div>
-</div>
-<div class="paragraph">
-<p>Once enabled, clients will verify the server&#8217;s fully qualified domain name (FQDN)
-against one of the following two fields:</p>
-</div>
-<div class="olist arabic">
-<ol class="arabic">
-<li>
-<p>Common Name (CN) <a href="https://tools.ietf.org/html/rfc6125#section-2.3" class="bare">https://tools.ietf.org/html/rfc6125#section-2.3</a></p>
-</li>
-<li>
-<p>Subject Alternative Name (SAN) <a href="https://tools.ietf.org/html/rfc5280#section-4.2.1.6" class="bare">https://tools.ietf.org/html/rfc5280#section-4.2.1.6</a></p>
-</li>
-</ol>
 </div>
 <div class="paragraph">
 <p>If client side authentication is also required then additionally the following needs to be added to Flume agent
@@ -832,15 +835,16 @@ provide the required additional secret for both consumer keystores:</p>
 <p><strong>Kerberos and Kafka Source:</strong></p>
 </div>
 <div class="paragraph">
-<p>To use Kafka source with a Kafka cluster secured with Kerberos, set the <code>consumer.security.protocol</code> properties noted above for consumer.
-The Kerberos keytab and principal to be used with Kafka brokers is specified in a JAAS file&#8217;s "KafkaClient" section. "Client" section describes the Zookeeper connection if needed.
+<p>To use Kafka source with a Kafka cluster secured with Kerberos, set the <code>kafka.consumer.security.protocol</code> property noted above.
+The Kerberos keytab and principal to be used with Kafka brokers is specified in a JAAS file&#8217;s "KafkaClient" section.
 See <a href="https://kafka.apache.org/documentation.html#security_sasl_clientconfig">Kafka doc</a>
-for information on the JAAS file contents. The location of this JAAS file and optionally the system wide kerberos configuration can be specified via JAVA_OPTS in flume-env.sh:</p>
+for information on the JAAS file contents. The location of this JAAS file and optionally the system wide kerberos configuration can be specified as Java system properties:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">JAVA_OPTS="$JAVA_OPTS -Djava.security.krb5.conf=/path/to/krb5.conf"
-JAVA_OPTS="$JAVA_OPTS -Djava.security.auth.login.config=/path/to/flume_jaas.conf"</code></pre>
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">java -Djava.security.krb5.conf=/path/to/krb5.conf \
+  -Djava.security.auth.login.config=/path/to/flume_jaas.conf \
+  -jar myflume-1.0.0.jar --conf conf --conf-file example.conf --name a1</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -1044,21 +1048,11 @@ a1.sources.source1.kafka.consumer.ssl.truststore.password=&lt;password to access
 <div class="paragraph">
 <p>Sample JAAS file. For reference of its content please see client config sections of the desired authentication mechanism (GSSAPI/PLAIN)
 in Kafka documentation of <a href="https://kafka.apache.org/documentation#security_sasl_clientconfig">SASL configuration</a>.
-Since the Kafka Source may also connect to Zookeeper for offset migration, the "Client" section was also added to this example.
-This won&#8217;t be needed unless you require offset migration, or you require this section for other secure components.
-Also please make sure that the operating system user of the Flume processes has read privileges on the jaas and keytab files.</p>
+Please make sure that the operating system user of the Flume processes has read privileges on the jaas and keytab files.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-javascript hljs" data-lang="javascript">Client {
-  com.sun.security.auth.module.Krb5LoginModule required
-  useKeyTab=true
-  storeKey=true
-  keyTab="/path/to/keytabs/flume.keytab"
-  principal="flume/flumehost1.example.com@YOURKERBEROSREALM";
-};
-
-KafkaClient {
+<pre class="highlightjs highlight"><code class="language-javascript hljs" data-lang="javascript">KafkaClient {
   com.sun.security.auth.module.Krb5LoginModule required
   useKeyTab=true
   storeKey=true
@@ -1079,7 +1073,7 @@ with Kafka so that pull based processing systems can process the data coming
 through various Flume sources.</p>
 </div>
 <div class="paragraph">
-<p>This currently supports Kafka server releases 0.10.1.0 or higher. Testing was done up to 2.0.1 that was the highest avilable version at the time of the release.</p>
+<p>It uses the Kafka 4.3.1 client library, which requires Kafka brokers 2.1 or later.</p>
 </div>
 <div class="paragraph">
 <p>Required properties are marked in bold font.</p>
@@ -1133,6 +1127,13 @@ Accepted values are 0 (Never wait for acknowledgement), 1 (wait for leader only)
 Set this to -1 to avoid data loss in some cases of leader failure.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">kafka.producer.transactional.id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">&#8201;&#8212;&#8201;</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If set, each batch is sent in a Kafka transaction.
+The sink prepends the host name and thread name to this value.
+Transactions require <code>kafka.producer.acks</code> to be set to <code>all</code>.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">useFlumeEventFormat</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">By default events are put as bytes onto the Kafka topic directly from the event body. Set to
@@ -1146,7 +1147,7 @@ any Flume headers for the producing side.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Specifies a Kafka partition ID (integer) for all events in this channel to be sent to, unless
 overriden by <code>partitionIdHeader</code>. By default, if this property is not set, events will be
 distributed by the Kafka Producer&#8217;s partitioner - including by <code>key</code> if specified (or by a
-partitioner specified by <code>kafka.partitioner.class</code>).</p></td>
+partitioner specified by <code>kafka.producer.partitioner.class</code>).</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">partitionIdHeader</p></td>
@@ -1223,51 +1224,45 @@ will be sent to the same partition. If the key is null, events will be sent to r
 </table>
 </div>
 <div class="paragraph">
-<p>The Kafka sink also provides defaults for the key.serializer(org.apache.kafka.common.serialization.StringSerializer)
-and value.serializer(org.apache.kafka.common.serialization.ByteArraySerializer). Modification of these parameters is not recommended.</p>
+<p>The Kafka sink also provides defaults for the <code>key.serializer</code> (<code>org.apache.kafka.common.serialization.StringSerializer</code>)
+and <code>value.serializer</code> (<code>org.apache.kafka.common.serialization.ByteArraySerializer</code>). Modification of these parameters is not recommended.</p>
 </div>
 <div class="paragraph">
-<p>Deprecated Properties</p>
+<p>The following properties were deprecated in Flume 1.x and are no longer supported. They are ignored if present:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
+<col style="width: 50%;">
+<col style="width: 50%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Property Name</th>
-<th class="tableblock halign-left valign-top">Default</th>
-<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Removed property</th>
+<th class="tableblock halign-left valign-top">Replacement</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">brokerList</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">&#8201;&#8212;&#8201;</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Use kafka.bootstrap.servers</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>brokerList</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kafka.bootstrap.servers</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">topic</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">default-flume-topic</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Use kafka.topic</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>topic</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kafka.topic</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">batchSize</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">100</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Use kafka.flumeBatchSize</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>batchSize</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>flumeBatchSize</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">requiredAcks</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Use kafka.producer.acks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>requiredAcks</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kafka.producer.acks</code></p></td>
 </tr>
 </tbody>
 </table>
 <div class="paragraph">
 <p>An example configuration of a Kafka sink is given below. Properties starting
-with the prefix <code>kafka.producer</code> the Kafka producer. The properties that are passed when creating the Kafka
+with the prefix <code>kafka.producer</code> are passed to the Kafka producer. The properties that are passed when creating the Kafka
 producer are not limited to the properties given in this example.
 Also it is possible to include your custom properties here and access them inside
 the preprocessor through the Flume Context object passed in as a method
@@ -1295,7 +1290,7 @@ argument.</p>
 a1.sinks.k1.type = org.apache.flume.sink.kafka.KafkaSink
 a1.sinks.k1.kafka.topic = mytopic
 a1.sinks.k1.kafka.bootstrap.servers = localhost:9092
-a1.sinks.k1.kafka.flumeBatchSize = 20
+a1.sinks.k1.flumeBatchSize = 20
 a1.sinks.k1.kafka.producer.acks = 1
 a1.sinks.k1.kafka.producer.linger.ms = 1
 a1.sinks.k1.kafka.producer.compression.type = snappy</code></pre>
@@ -1310,11 +1305,11 @@ a1.sinks.k1.kafka.producer.compression.type = snappy</code></pre>
     k1:
       channel: c1
       type: org.apache.flume.sink.kafka.KafkaSink
+      flumeBatchSize: 20
       kafka:
         topic: mytopic
         bootstrap:
           servers: localhost:9092
-        flumeBatchSize: 20
         producer:
           acks: 1
           linger:
@@ -1332,12 +1327,12 @@ a1.sinks.k1.kafka.producer.compression.type = snappy</code></pre>
     "k1": {
       "channel": "c1",
       "type": "org.apache.flume.sink.kafka.KafkaSink",
+      "flumeBatchSize": 20,
       "kafka": {
         "topic": "mytopic",
         "bootstrap": {
           "servers": "localhost:9092"
         },
-        "flumeBatchSize": 20,
         "producer": {
           "acks": 1,
           "linger": {
@@ -1361,7 +1356,7 @@ a1.sinks.k1.kafka.producer.compression.type = snappy</code></pre>
 </div>
 <div class="paragraph">
 <p>Secure authentication as well as data encryption is supported on the communication channel between Flume and Kafka.
-For secure authentication SASL/GSSAPI (Kerberos V5) or SSL (even though the parameter is named SSL, the actual protocol is a TLS implementation) can be used from Kafka version 0.9.0.</p>
+For secure authentication SASL/GSSAPI (Kerberos V5) or SSL (even though the parameter is named SSL, the actual protocol is a TLS implementation) can be used.</p>
 </div>
 <div class="paragraph">
 <p>As of now data encryption is solely provided by SSL/TLS.</p>
@@ -1494,13 +1489,26 @@ a1.sinks.sink1.kafka.producer.ssl.truststore.password = &lt;password to access t
 </div>
 </div>
 <div class="paragraph">
-<p>Specyfing the truststore is optional here, the global truststore can be used instead.
+<p>Specifying the truststore is optional here, the global truststore can be used instead.
 For more details about the global SSL setup, see the <a href="/flume/2.x/FlumeUserGuide.html#ssltls-support">SSL/TLS support</a> section.</p>
 </div>
 <div class="paragraph">
-<p>Note: By default the property <code>ssl.endpoint.identification.algorithm</code>
-is not defined, so hostname verification is not performed.
-In order to enable hostname verification, set the following properties</p>
+<p>Hostname verification is enabled by default: clients verify the server&#8217;s fully qualified domain name (FQDN)
+against one of the following two fields:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Common Name (CN) <a href="https://tools.ietf.org/html/rfc6125#section-2.3" class="bare">https://tools.ietf.org/html/rfc6125#section-2.3</a></p>
+</li>
+<li>
+<p>Subject Alternative Name (SAN) <a href="https://tools.ietf.org/html/rfc5280#section-4.2.1.6" class="bare">https://tools.ietf.org/html/rfc5280#section-4.2.1.6</a></p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>To disable hostname verification, for example in a test environment, set the following properties.
+Without this verification, connections are open to man-in-the-middle attacks.</p>
 </div>
 <div id="_tabs_11" class="openblock tabs is-sync is-loading">
 <div class="content">
@@ -1520,7 +1528,7 @@ In order to enable hostname verification, set the following properties</p>
 <div id="_tabs_11_properties--panel" class="tabpanel" aria-labelledby="_tabs_11_properties">
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">a1.sinks.sink1.kafka.producer.ssl.endpoint.identification.algorithm = HTTPS</code></pre>
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">a1.sinks.sink1.kafka.producer.ssl.disableTLSHostnameVerification = true</code></pre>
 </div>
 </div>
 </div>
@@ -1533,9 +1541,7 @@ In order to enable hostname verification, set the following properties</p>
       kafka:
         producer:
           ssl:
-            endpoint:
-              identification:
-                algorithm: HTTPS</code></pre>
+            disableTLSHostnameVerification: true</code></pre>
 </div>
 </div>
 </div>
@@ -1548,11 +1554,7 @@ In order to enable hostname verification, set the following properties</p>
       "kafka": {
         "producer": {
           "ssl": {
-            "endpoint": {
-              "identification": {
-                "algorithm": "HTTPS"
-              }
-            }
+            "disableTLSHostnameVerification": true
           }
         }
       }
@@ -1563,20 +1565,6 @@ In order to enable hostname verification, set the following properties</p>
 </div>
 </div>
 </div>
-</div>
-<div class="paragraph">
-<p>Once enabled, clients will verify the server&#8217;s fully qualified domain name (FQDN)
-against one of the following two fields:</p>
-</div>
-<div class="olist arabic">
-<ol class="arabic">
-<li>
-<p>Common Name (CN) <a href="https://tools.ietf.org/html/rfc6125#section-2.3" class="bare">https://tools.ietf.org/html/rfc6125#section-2.3</a></p>
-</li>
-<li>
-<p>Subject Alternative Name (SAN) <a href="https://tools.ietf.org/html/rfc5280#section-4.2.1.6" class="bare">https://tools.ietf.org/html/rfc5280#section-4.2.1.6</a></p>
-</li>
-</ol>
 </div>
 <div class="paragraph">
 <p>If client side authentication is also required then additionally the following needs to be added to Flume agent
@@ -1716,15 +1704,16 @@ provide the required additional secret for producer keystore:</p>
 <p><strong>Kerberos and Kafka Sink:</strong></p>
 </div>
 <div class="paragraph">
-<p>To use Kafka sink with a Kafka cluster secured with Kerberos, set the <code>producer.security.protocol</code> property noted above for producer.
-The Kerberos keytab and principal to be used with Kafka brokers is specified in a JAAS file&#8217;s "KafkaClient" section. "Client" section describes the Zookeeper connection if needed.
+<p>To use Kafka sink with a Kafka cluster secured with Kerberos, set the <code>kafka.producer.security.protocol</code> property noted above.
+The Kerberos keytab and principal to be used with Kafka brokers is specified in a JAAS file&#8217;s "KafkaClient" section.
 See <a href="https://kafka.apache.org/documentation.html#security_sasl_clientconfig">Kafka doc</a>
-for information on the JAAS file contents. The location of this JAAS file and optionally the system wide kerberos configuration can be specified via JAVA_OPTS in flume-env.sh:</p>
+for information on the JAAS file contents. The location of this JAAS file and optionally the system wide kerberos configuration can be specified as Java system properties:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">JAVA_OPTS="$JAVA_OPTS -Djava.security.krb5.conf=/path/to/krb5.conf"
-JAVA_OPTS="$JAVA_OPTS -Djava.security.auth.login.config=/path/to/flume_jaas.conf"</code></pre>
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">java -Djava.security.krb5.conf=/path/to/krb5.conf \
+  -Djava.security.auth.login.config=/path/to/flume_jaas.conf \
+  -jar myflume-1.0.0.jar --conf conf --conf-file example.conf --name a1</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -1916,8 +1905,7 @@ a1.sinks.sink1.kafka.producer.ssl.truststore.password = &lt;password to access t
 <div class="paragraph">
 <p>Sample JAAS file. For reference of its content please see client config sections of the desired authentication mechanism (GSSAPI/PLAIN)
 in Kafka documentation of <a href="https://kafka.apache.org/documentation#security_sasl_clientconfig">SASL configuration</a>.
-Unlike the Kafka Source or Kafka Channel a "Client" section is not required, unless it is needed by other connecting components. Also please make sure
-that the operating system user of the Flume processes has read privileges on the jaas and keytab files.</p>
+Please make sure that the operating system user of the Flume processes has read privileges on the jaas and keytab files.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -1956,7 +1944,7 @@ replication, so in case an agent or a kafka broker crashes, the events are immed
 </ol>
 </div>
 <div class="paragraph">
-<p>This currently supports Kafka server releases 0.10.1.0 or higher. Testing was done up to 2.0.1 that was the highest avilable version at the time of the release.</p>
+<p>It uses the Kafka 4.3.1 client library, which requires Kafka brokers 2.1 or later.</p>
 </div>
 <div class="paragraph">
 <p>The configuration parameters are organized as such:</p>
@@ -1976,10 +1964,6 @@ replication, so in case an agent or a kafka broker crashes, the events are immed
 <p>Where possible, the Kafka paramter names are used, eg: bootstrap.servers and acks</p>
 </li>
 </ol>
-</div>
-<div class="paragraph">
-<p>This version of flume is backwards-compatible with previous versions, however deprecated properties are indicated in the table below and a warning message
-is logged on startup when they are present in the configuration file.</p>
 </div>
 <div class="paragraph">
 <p>Required properties are in <strong>bold</strong>.</p>
@@ -2033,10 +2017,9 @@ by using <code>org.apache.flume.source.avro.AvroFlumeEvent</code>
 provided by the <code>flume-avro-client</code> artifact</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">pollTimeout</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">kafka.pollTimeout</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">500</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The amount of time(in milliseconds) to wait in the "poll()" call of the consumer.
-<a href="https://kafka.apache.org/090/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html#poll(long" class="bare">https://kafka.apache.org/090/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html#poll(long</a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The amount of time (in milliseconds) to wait in the <code>poll()</code> call of the consumer.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">defaultPartitionId</p></td>
@@ -2044,7 +2027,7 @@ provided by the <code>flume-avro-client</code> artifact</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Specifies a Kafka partition ID (integer) for all events in this channel to be sent to, unless
 overriden by <code>partitionIdHeader</code>. By default, if this property is not set, events will be
 distributed by the Kafka Producer&#8217;s partitioner - including by <code>key</code> if specified (or by a
-partitioner specified by <code>kafka.partitioner.class</code>).</p></td>
+partitioner specified by <code>kafka.producer.partitioner.class</code>).</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">partitionIdHeader</p></td>
@@ -2062,13 +2045,24 @@ The key of a message read from Kafka is stored in the same header.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">kafka.consumer.auto.offset.reset</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">latest</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">earliest</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">What to do when there is no initial offset in Kafka or if the current offset does not exist any more on the server
 (e.g. because that data has been deleted):
 earliest: automatically reset the offset to the earliest offset
 latest: automatically reset the offset to the latest offset
 none: throw exception to the consumer if no previous offset is found for the consumer&#8217;s group
 anything else: throw exception to the consumer.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">kafka.producer.acks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">all</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How many replicas must acknowledge a message before it is considered successfully written.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">kafka.producer.transactional.id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">&#8201;&#8212;&#8201;</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If set, the events of each Flume transaction are written in a Kafka transaction.
+The channel prepends the host name and thread name to this value, and its consumers only read committed messages.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">kafka.producer.security.protocol</p></td>
@@ -2089,51 +2083,39 @@ properties that need to be set on producer/consumer.</p></td>
 </tbody>
 </table>
 <div class="paragraph">
-<p>Deprecated Properties</p>
+<p>The following properties were deprecated in Flume 1.x and are no longer supported. They are ignored if present:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
+<col style="width: 50%;">
+<col style="width: 50%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Property Name</th>
-<th class="tableblock halign-left valign-top">Default</th>
-<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Removed property</th>
+<th class="tableblock halign-left valign-top">Replacement</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">brokerList</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">&#8201;&#8212;&#8201;</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">List of brokers in the Kafka cluster used by the channel
-This can be a partial list of brokers, but we recommend at least two for HA.
-The format is comma separated list of hostname:port</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>brokerList</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kafka.bootstrap.servers</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">topic</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">flume-channel</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Use kafka.topic</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>topic</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kafka.topic</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">groupId</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">flume</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Use kafka.consumer.group.id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>groupId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kafka.consumer.group.id</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">readSmallestOffset</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Use kafka.consumer.auto.offset.reset</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>readSmallestOffset</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kafka.consumer.auto.offset.reset</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">migrateZookeeperOffsets</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">When no Kafka stored offset is found, look up the offsets in Zookeeper and commit them to Kafka.
-This should be true to support seamless Kafka client migration from older versions of Flume. Once migrated this can be set
-to false, though that should generally not be required. If no Zookeeper offset is found the kafka.consumer.auto.offset.reset
-configuration defines how offsets are handled.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>migrateZookeeperOffsets</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">None. Offsets are no longer migrated from ZooKeeper: run Flume 1.x with this option once, before upgrading</p></td>
 </tr>
 </tbody>
 </table>
@@ -2227,7 +2209,7 @@ a1.channels.channel1.kafka.consumer.group.id = flume-consumer</code></pre>
 </div>
 <div class="paragraph">
 <p>Secure authentication as well as data encryption is supported on the communication channel between Flume and Kafka.
-For secure authentication SASL/GSSAPI (Kerberos V5) or SSL (even though the parameter is named SSL, the actual protocol is a TLS implementation) can be used from Kafka version 0.9.0.</p>
+For secure authentication SASL/GSSAPI (Kerberos V5) or SSL (even though the parameter is named SSL, the actual protocol is a TLS implementation) can be used.</p>
 </div>
 <div class="paragraph">
 <p>As of now data encryption is solely provided by SSL/TLS.</p>
@@ -2389,13 +2371,26 @@ a1.channels.channel1.kafka.consumer.ssl.truststore.password = &lt;password to ac
 </div>
 </div>
 <div class="paragraph">
-<p>Specyfing the truststore is optional here, the global truststore can be used instead.
+<p>Specifying the truststore is optional here, the global truststore can be used instead.
 For more details about the global SSL setup, see the <a href="/flume/2.x/FlumeUserGuide.html#ssltls-support">SSL/TLS support</a> section.</p>
 </div>
 <div class="paragraph">
-<p>Note: By default the property <code>ssl.endpoint.identification.algorithm</code>
-is not defined, so hostname verification is not performed.
-In order to enable hostname verification, set the following properties</p>
+<p>Hostname verification is enabled by default: clients verify the server&#8217;s fully qualified domain name (FQDN)
+against one of the following two fields:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Common Name (CN) <a href="https://tools.ietf.org/html/rfc6125#section-2.3" class="bare">https://tools.ietf.org/html/rfc6125#section-2.3</a></p>
+</li>
+<li>
+<p>Subject Alternative Name (SAN) <a href="https://tools.ietf.org/html/rfc5280#section-4.2.1.6" class="bare">https://tools.ietf.org/html/rfc5280#section-4.2.1.6</a></p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>To disable hostname verification, for example in a test environment, set the following properties.
+Without this verification, connections are open to man-in-the-middle attacks.</p>
 </div>
 <div id="_tabs_18" class="openblock tabs is-sync is-loading">
 <div class="content">
@@ -2415,8 +2410,8 @@ In order to enable hostname verification, set the following properties</p>
 <div id="_tabs_18_properties--panel" class="tabpanel" aria-labelledby="_tabs_18_properties">
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">a1.channels.channel1.kafka.producer.ssl.endpoint.identification.algorithm = HTTPS
-a1.channels.channel1.kafka.consumer.ssl.endpoint.identification.algorithm = HTTPS</code></pre>
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">a1.channels.channel1.kafka.producer.ssl.disableTLSHostnameVerification = true
+a1.channels.channel1.kafka.consumer.ssl.disableTLSHostnameVerification = true</code></pre>
 </div>
 </div>
 </div>
@@ -2429,14 +2424,10 @@ a1.channels.channel1.kafka.consumer.ssl.endpoint.identification.algorithm = HTTP
       kafka:
         producer:
           ssl:
-            endpoint:
-              identification:
-                algorithm: HTTPS
+            disableTLSHostnameVerification: true
         consumer:
           ssl:
-            endpoint:
-              identification:
-                algorithm: HTTPS</code></pre>
+            disableTLSHostnameVerification: true</code></pre>
 </div>
 </div>
 </div>
@@ -2449,20 +2440,12 @@ a1.channels.channel1.kafka.consumer.ssl.endpoint.identification.algorithm = HTTP
       "kafka": {
         "producer": {
           "ssl": {
-            "endpoint": {
-              "identification": {
-                "algorithm": "HTTPS"
-              }
-            }
+            "disableTLSHostnameVerification": true
           }
         },
         "consumer": {
           "ssl": {
-            "endpoint": {
-              "identification": {
-                "algorithm": "HTTPS"
-              }
-            }
+            "disableTLSHostnameVerification": true
           }
         }
       }
@@ -2473,20 +2456,6 @@ a1.channels.channel1.kafka.consumer.ssl.endpoint.identification.algorithm = HTTP
 </div>
 </div>
 </div>
-</div>
-<div class="paragraph">
-<p>Once enabled, clients will verify the server&#8217;s fully qualified domain name (FQDN)
-against one of the following two fields:</p>
-</div>
-<div class="olist arabic">
-<ol class="arabic">
-<li>
-<p>Common Name (CN) <a href="https://tools.ietf.org/html/rfc6125#section-2.3" class="bare">https://tools.ietf.org/html/rfc6125#section-2.3</a></p>
-</li>
-<li>
-<p>Subject Alternative Name (SAN) <a href="https://tools.ietf.org/html/rfc5280#section-4.2.1.6" class="bare">https://tools.ietf.org/html/rfc5280#section-4.2.1.6</a></p>
-</li>
-</ol>
 </div>
 <div class="paragraph">
 <p>If client side authentication is also required then additionally the following needs to be added to Flume agent
@@ -2655,15 +2624,16 @@ a1.channels.channel1.kafka.consumer.ssl.key.password = &lt;password to access th
 <p><strong>Kerberos and Kafka Channel:</strong></p>
 </div>
 <div class="paragraph">
-<p>To use Kafka channel with a Kafka cluster secured with Kerberos, set the <code>producer/consumer.security.protocol</code> properties noted above for producer and/or consumer.
-The Kerberos keytab and principal to be used with Kafka brokers is specified in a JAAS file&#8217;s "KafkaClient" section. "Client" section describes the Zookeeper connection if needed.
+<p>To use Kafka channel with a Kafka cluster secured with Kerberos, set the <code>kafka.producer.security.protocol</code> and <code>kafka.consumer.security.protocol</code> properties noted above.
+The Kerberos keytab and principal to be used with Kafka brokers is specified in a JAAS file&#8217;s "KafkaClient" section.
 See <a href="https://kafka.apache.org/documentation.html#security_sasl_clientconfig">Kafka doc</a>
-for information on the JAAS file contents. The location of this JAAS file and optionally the system wide kerberos configuration can be specified via JAVA_OPTS in flume-env.sh:</p>
+for information on the JAAS file contents. The location of this JAAS file and optionally the system wide kerberos configuration can be specified as Java system properties:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">JAVA_OPTS="$JAVA_OPTS -Djava.security.krb5.conf=/path/to/krb5.conf"
-JAVA_OPTS="$JAVA_OPTS -Djava.security.auth.login.config=/path/to/flume_jaas.conf"</code></pre>
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">java -Djava.security.krb5.conf=/path/to/krb5.conf \
+  -Djava.security.auth.login.config=/path/to/flume_jaas.conf \
+  -jar myflume-1.0.0.jar --conf conf --conf-file example.conf --name a1</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -2929,21 +2899,11 @@ a1.channels.channel1.kafka.consumer.ssl.truststore.password = &lt;password to ac
 <div class="paragraph">
 <p>Sample JAAS file. For reference of its content please see client config sections of the desired authentication mechanism (GSSAPI/PLAIN)
 in Kafka documentation of <a href="https://kafka.apache.org/documentation#security_sasl_clientconfig">SASL configuration</a>.
-Since the Kafka Source may also connect to Zookeeper for offset migration, the "Client" section was also added to this example.
-This won&#8217;t be needed unless you require offset migration, or you require this section for other secure components.
-Also please make sure that the operating system user of the Flume processes has read privileges on the jaas and keytab files.</p>
+Please make sure that the operating system user of the Flume processes has read privileges on the jaas and keytab files.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-javascript hljs" data-lang="javascript">Client {
-  com.sun.security.auth.module.Krb5LoginModule required
-  useKeyTab=true
-  storeKey=true
-  keyTab="/path/to/keytabs/flume.keytab"
-  principal="flume/flumehost1.example.com@YOURKERBEROSREALM";
-};
-
-KafkaClient {
+<pre class="highlightjs highlight"><code class="language-javascript hljs" data-lang="javascript">KafkaClient {
   com.sun.security.auth.module.Krb5LoginModule required
   useKeyTab=true
   storeKey=true
