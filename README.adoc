@@ -52,11 +52,12 @@ https://logging.apache.org/flume/2.x[the Flume website].
 
 == Compiling Flume Kafka
 
-Compiling Flume Kafka requires Java 17 or later.
+Compiling Flume Kafka requires Java 17 (enforced by `logging-parent` via `minimalJavaBuildVersion=[17,18)`).
 The Maven wrapper included in the repository downloads the right version of Maven.
 
 To compile Flume Kafka and run the tests,
-run `./mvnw verify` from the top level directory.
+run `./mvnw verify` from the top level directory
+(or `sh ./mvnw verify` when building from the source ZIP archive, where `mvnw` does not preserve the executable bit).
 To install the artifacts in your local Maven repository without running the tests,
 run `./mvnw install -DskipTests`.
 The artifacts are placed in the `target` directory of each module.
