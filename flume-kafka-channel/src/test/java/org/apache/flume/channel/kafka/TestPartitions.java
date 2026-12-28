@@ -16,6 +16,7 @@
  */
 package org.apache.flume.channel.kafka;
 
+import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.KAFKA_PRODUCER_PREFIX;
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.PARTITION_HEADER_NAME;
 import static org.apache.flume.channel.kafka.KafkaChannelConfiguration.STATIC_PARTITION_CONF;
 
@@ -141,6 +142,8 @@ public class TestPartitions extends TestKafkaChannelBase {
     private void doPartitionErrors(PartitionOption option) throws Exception {
         Context context = prepareDefaultContext(false);
         context.put(PARTITION_HEADER_NAME, KafkaPartitionTestUtil.PARTITION_HEADER);
+        // The producer waits this long for a partition that does not exist
+        context.put(KAFKA_PRODUCER_PREFIX + "max.block.ms", "5000");
         String tempTopic = findUnusedTopic();
         createTopic(tempTopic, 5);
         final KafkaChannel channel = createChannel(context);
