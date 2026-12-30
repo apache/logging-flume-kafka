@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Release notes :: Apache Flume Kafka</title>
+    <link rel="canonical" href="https://logging.apache.org/flume/2.x/kafka/release-notes.html">
+    <meta name="generator" content="Antora 3.2.3">
+    <link rel="stylesheet" href="./_/css/site.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="https://logging.apache.org/flume/2.x/kafka">Apache Flume Kafka</a>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="#">Home</a>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <a class="navbar-link" href="#">Products</a>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="#">Product A</a>
+            <a class="navbar-item" href="#">Product B</a>
+            <a class="navbar-item" href="#">Product C</a>
+          </div>
+        </div>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <a class="navbar-link" href="#">Services</a>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="#">Service A</a>
+            <a class="navbar-item" href="#">Service B</a>
+            <a class="navbar-item" href="#">Service C</a>
+          </div>
+        </div>
+        <div class="navbar-item">
+          <span class="control">
+            <a class="button is-primary" href="#">Download</a>
+          </span>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="ROOT" data-version="">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="index.html">Apache Flume Kafka</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="user-guide.html">User Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="download.html">Download</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="1">
+    <a class="nav-link" href="release-notes.html">Release Notes</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="source.html">Source Repository</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="/flume/2.x/index.html">Apache Flume</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Apache Flume Kafka</span>
+    <span class="version"></span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="index.html">Apache Flume Kafka</a></div>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="index.html">Apache Flume Kafka</a></li>
+    <li><a href="release-notes.html">Release Notes</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="1">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Release notes</h1>
+<div class="sect1">
+<h2 id="release-notes-2-0-0"><a class="anchor" href="#release-notes-2-0-0"></a>2.0.0</h2>
+<div class="sectionbody">
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Release date</dt>
+<dd>
+<p>2026-12-26</p>
+</dd>
+</dl>
+</div>
+<div class="paragraph">
+<p>This is the first release of Apache Flume Kafka, which contains the Kafka source (<code>flume-kafka-source</code>), sink (<code>flume-kafka-sink</code>) and channel (<code>flume-kafka-channel</code>), moved out of the main Flume repository in Flume 2.0.0.</p>
+</div>
+<div class="paragraph">
+<p>It requires Flume 2.0.0 or later.</p>
+</div>
+<div class="sect2">
+<h3 id="release-notes-2-0-0-added"><a class="anchor" href="#release-notes-2-0-0-added"></a>Added</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Add the Kafka source, sink and channel, moved out of the main Flume repository and published as <code>org.apache.flume:flume-kafka-source</code>, <code>org.apache.flume:flume-kafka-sink</code> and <code>org.apache.flume:flume-kafka-channel</code>, which depend on <code>flume-sdk</code> and <code>flume-core</code> (<a href="https://issues.apache.org/jira/browse/FLUME-3457">FLUME-3457</a>, <a href="https://github.com/apache/logging-flume-kafka/pull/6">6</a>)</p>
+</li>
+<li>
+<p>Support Kafka transactions in the Kafka sink and channel, which are enabled by the <code>kafka.producer.transactional.id</code> property (<a href="https://github.com/apache/logging-flume-kafka/pull/13">13</a>)</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="release-notes-2-0-0-changed"><a class="anchor" href="#release-notes-2-0-0-changed"></a>Changed</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Register the <code>kafka</code> type aliases of the source, sink and channel with <code>ServiceLoader</code> (<a href="https://github.com/apache/logging-flume-kafka/pull/6">6</a>, <a href="https://github.com/apache/logging-flume-kafka/pull/12">12</a>)</p>
+</li>
+<li>
+<p>Move the event headers used by the Kafka components under the <code>flume.kafka.</code> prefix and add the <code>keyHeader</code> property. Set <code>topicHeader</code> to <code>topic</code> and <code>keyHeader</code> to <code>key</code> to keep the previous names of the topic and key headers (<a href="https://github.com/apache/logging-flume-kafka/pull/15">15</a>)</p>
+</li>
+<li>
+<p>Move the Kafka counters (<code>org.apache.flume.instrumentation.kafka</code>) from <code>flume-core</code> to <code>flume-shared-kafka</code> (<a href="https://github.com/apache/logging-flume-kafka/pull/16">16</a>)</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="release-notes-2-0-0-fixed"><a class="anchor" href="#release-notes-2-0-0-fixed"></a>Fixed</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Fix the Kafka channel delivering events twice when its consumer group is rebalanced. A take batch now ends when the records of a single poll are used up (<a href="https://github.com/apache/logging-flume-kafka/issues/2">2</a>, <a href="https://github.com/apache/logging-flume-kafka/pull/13">13</a>)</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="release-notes-2-0-0-removed"><a class="anchor" href="#release-notes-2-0-0-removed"></a>Removed</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Remove the migration of offsets from ZooKeeper and the properties deprecated in Flume 1.x, e.g. <code>zookeeperConnect</code>, <code>brokerList</code>, <code>requiredAcks</code> and <code>groupId</code>: use the <code>kafka.</code> properties instead (<a href="https://issues.apache.org/jira/browse/FLUME-2985">FLUME-2985</a>, <a href="https://issues.apache.org/jira/browse/FLUME-3443">FLUME-3443</a>, <a href="https://github.com/apache/logging-flume/pull/389">389</a>)</p>
+</li>
+<li>
+<p>Remove the unused dependency of the Kafka source and sink on <code>io.dropwizard.metrics:metrics-core</code> (<a href="https://github.com/apache/logging-flume-kafka/pull/34">34</a>)</p>
+</li>
+<li>
+<p>Remove the unused dependency of the Kafka source on the Scala library (<a href="https://github.com/apache/logging-flume-kafka/pull/27">27</a>)</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="release-notes-2-0-0-updated"><a class="anchor" href="#release-notes-2-0-0-updated"></a>Updated</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Update Kafka clients to version <code>4.4.0</code>, which require Kafka brokers 2.1 or later (<a href="https://issues.apache.org/jira/browse/FLUME-3470">FLUME-3470</a>, <a href="https://github.com/apache/logging-flume-kafka/pull/1">1</a>, <a href="https://github.com/apache/logging-flume-kafka/pull/4">4</a>, <a href="https://github.com/apache/logging-flume-kafka/pull/23">23</a>)</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>This page was built using the Antora default UI.</p>
+  <p>The source code for this UI is licensed under the terms of the MPL-2.0 license.</p>
+</footer>
+<script id="site-script" src="./_/js/site.js" data-ui-root-path="./_"></script>
+<script async src="./_/js/vendor/highlight.js"></script>
+  </body>
+</html>
