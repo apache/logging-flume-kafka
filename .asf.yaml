@@ -1,0 +1,13 @@
+publish:
+  whoami: main-site-pro-out
+  subdir: content/flume/2.x/kafka
+
+
+# INFRA cannot handle change sets bigger than a certain size: https://the-asf.slack.com/archives/CBX4TSBQ8/p1709724983391709
+# This file will be used to push a small commit to help the INFRA to recover.
+#
+# Random values to cause a change:
+#
+# - Seed: 24318
+# - Commit ID: 63bb30a3a838ce58aa044ab0581e1a8cd04c2950
+# - Timestamp: 2026-12-30T12:42:57Z
