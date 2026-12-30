@@ -26,6 +26,8 @@ on:
     paths-ignore:
       - "**.md"
       - "**.txt"
+  # A push that changes no files, e.g. of a new branch, does not trigger the workflow
+  workflow_dispatch:
 
 # Disable all permissions by defaults:
 # Permissions are enabled on a per-job basis.
